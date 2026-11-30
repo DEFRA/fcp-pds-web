@@ -17,6 +17,8 @@ const routes = [].concat(
   require('../routes/privacy'),
   require('../routes/sequence'),
   require('../routes/sitemap'),
+  require('../routes/statements'),
+  require('../routes/status-report'),
   require('../routes/static')
 )
 

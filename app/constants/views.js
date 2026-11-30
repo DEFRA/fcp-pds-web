@@ -44,6 +44,15 @@ const SEQUENCE_VIEWS = {
   SEQUENCE: 'sequence/sequence'
 }
 
+const STATEMENT_VIEWS = {
+  DOWNLOAD_STATEMENTS: 'statements/download-statements',
+  STATEMENT_RESULTS: 'statements/statement-results',
+  STATUS_REPORT: 'statements/status-report',
+  STATUS_REPORT_RESULTS: 'statements/status-report-results',
+  STATUS_REPORT_DOWNLOAD: 'statements/status-report-download',
+  STATUS_REPORT_UNAVAILABLE: 'statements/status-report-unavailable'
+}
+
 const SITEMAP_VIEWS = {
   SITEMAP: 'sitemap'
 }
@@ -58,5 +67,6 @@ module.exports = {
   METRICS_VIEWS,
   PRIVACY_VIEWS,
   SEQUENCE_VIEWS,
-  SITEMAP_VIEWS
+  SITEMAP_VIEWS,
+  STATEMENT_VIEWS
 }

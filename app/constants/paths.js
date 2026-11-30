@@ -58,6 +58,16 @@ const SITEMAP_PATHS = {
   SITEMAP: '/sitemap'
 }
 
+const STATEMENT_PATHS = {
+  DOWNLOAD_STATEMENTS: '/download-statements',
+  DOWNLOAD_STATEMENT_FILE: '/download-statements/download/{filename*}',
+  STATEMENT_RESULTS: '/statement-results',
+  STATUS_REPORT: '/status-report',
+  STATUS_REPORT_SEARCH: '/status-report/search',
+  STATUS_REPORT_DOWNLOAD: '/status-report/download',
+  STATUS_REPORT_DOWNLOAD_PREPARE: '/status-report/download/prepare'
+}
+
 const STATIC_PATHS = {
   ASSETS: '/assets',
   STATIC: '/static'
@@ -75,5 +85,6 @@ module.exports = {
   PRIVACY_PATHS,
   SEQUENCE_PATHS,
   SITEMAP_PATHS,
+  STATEMENT_PATHS,
   STATIC_PATHS
 }

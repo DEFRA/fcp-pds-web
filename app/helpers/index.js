@@ -3,6 +3,8 @@ const { addDateErrorIfRequired, isValidDate, isValidDatePart } = require('./date
 const { getAssetPath } = require('./get-asset-path')
 const { getSchemesForClosures } = require('./get-schemes-for-closures')
 const { getSchemes } = require('./get-schemes')
+const { getStatementSchemes } = require('./get-statement-schemes')
+const { parseStatementFilename } = require('./parse-statement-filename')
 const { buildPaginationItems, parsePaginationParams, redirectWithFilters, withPagination, filterAndPaginateHolds } = require('./pagination')
 
 module.exports = {
@@ -13,9 +15,11 @@ module.exports = {
   getAssetPath,
   getSchemesForClosures,
   getSchemes,
+  getStatementSchemes,
   isValidDate,
   isValidDatePart,
   parsePaginationParams,
+  parseStatementFilename,
   redirectWithFilters,
   withPagination
 }

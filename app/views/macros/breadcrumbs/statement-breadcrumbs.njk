@@ -1,0 +1,13 @@
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+
+{% macro statementBreadcrumbs(pageTitle, parent = null) %}
+  {% set items = [{
+    text: "Home",
+    href: "/"
+  }] %}
+  {% if parent %}
+    {% set items = (items.push(parent), items) %}
+  {% endif %}
+  {% set items = (items.push({ text: pageTitle }), items) %}
+  {{ govukBreadcrumbs({ items: items }) }}
+{% endmacro %}

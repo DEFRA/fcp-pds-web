@@ -1,0 +1,154 @@
+{% extends '_layout.njk' %}
+
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+{%
+  from 'macros/breadcrumbs/statement-breadcrumbs.njk' import statementBreadcrumbs
+%}
+{% from 'macros/pagination/build-pagination.njk' import buildPagination %}
+{% from 'macros/pagination/records-per-page.njk' import recordsPerPage %}
+
+{% set pageTitle = "Statement search results" %}
+{% set hasMultiplePages = totalPages and totalPages > 1 %}
+
+{% block pageTitle %}
+  {% if hasMultiplePages %}
+    Page {{ page }} - {{ pageTitle }} - {{ serviceName }}
+  {% else %}
+    {{ pageTitle }} - {{ serviceName }}
+  {% endif %}
+{% endblock %}
+
+{% block beforeContent %}
+  {{
+    statementBreadcrumbs(pageTitle, {
+      text: "Download payment statements",
+      href: "/download-statements"
+    })
+  }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      {% if errors %}
+        {% set errorList = [] %}
+        {% for err in errors.details %}
+          {% set errorList = (errorList.push({ text: err.message }), errorList) %}
+        {% endfor %}
+        {{
+          govukErrorSummary({
+            titleText: "There is a problem",
+            errorList: errorList
+          })
+        }}
+      {% endif %}
+
+      <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+
+      {% if statements and statements.length %}
+        <p class="govuk-body">
+          Download and view statements matching your search criteria, or
+          <a
+            href="/download-statements"
+            class="govuk-link">start a new search</a>.
+        </p>
+
+        {% if totalCount %}
+          <p class="govuk-body">
+            We've found {{ totalCount }} statement{{ 's' if totalCount != 1 }}.
+          </p>
+        {% endif %}
+
+        <div class="govuk-grid-row">
+          <div class="govuk-grid-column-one-half">
+            <h2
+              class="govuk-body"
+              id="statement-count">
+              Showing {{ statements.length }} statement{{
+                's' if statements.length != 1
+              }}
+            </h2>
+          </div>
+          {% if hasMultiplePages %}
+            <div class="govuk-grid-column-one-half govuk-!-padding-top-1">
+              <div
+                style="display:flex;align-items:baseline;justify-content:flex-end;">
+                {{ recordsPerPage(perPage, [2500, 5000, 10000], extraQuery) }}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        {% set tableRows = [] %}
+        {% for statement in statements %}
+          {% set actionHtml %}
+            {% if statement.filename %}
+              <a
+                href="/download-statements/download/{{ statement.filename }}"
+                class="govuk-link">
+                Download
+                <span class="govuk-visually-hidden">
+                  statement for {{ statement.scheme }} {{ statement.year }} FRN
+                  {{ statement.frn }}
+                </span>
+              </a>
+            {% else %}
+              <span class="govuk-body-s">File unavailable</span>
+            {% endif %}
+          {% endset %}
+          {%
+            set tableRows = (tableRows.push([
+              { text: statement.scheme },
+              { text: statement.year },
+              { text: statement.frn },
+              { text: statement.timestamp },
+              { html: actionHtml }
+            ]), tableRows)
+          %}
+        {% endfor %}
+
+        {{
+          govukTable({
+            caption: "Search results for payment statements",
+            captionClasses: "govuk-visually-hidden",
+            firstCellIsHeader: false,
+            head: [
+              { text: "Scheme" },
+              { text: "Year" },
+              { text: "FRN" },
+              { text: "Timestamp" },
+              { text: "Action" }
+            ],
+            rows: tableRows
+          })
+        }}
+
+        {% if hasMultiplePages %}
+          {{
+            buildPagination(page, totalPages, perPage, extraQuery, paginationItems)
+          }}
+        {% endif %}
+      {% elif not errors %}
+        <p class="govuk-body">
+          No statements were found for the entered search criteria.
+        </p>
+        <p class="govuk-body">
+          Return to
+          <a
+            href="/download-statements"
+            class="govuk-link">download statements</a>
+          and try again.
+        </p>
+      {% else %}
+        <p class="govuk-body">
+          Return to
+          <a
+            href="/download-statements"
+            class="govuk-link">download statements</a>
+          and try again.
+        </p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

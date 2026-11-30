@@ -1,0 +1,25 @@
+{% extends '_layout.njk' %}
+
+{%
+  from 'macros/breadcrumbs/statement-breadcrumbs.njk' import statementBreadcrumbs
+%}
+{% from "macros/unavailable.njk" import contentBlock %}
+
+{% set pageTitle = "Statement status report unavailable" %}
+
+{% block pageTitle %}{{ pageTitle }} - {{ serviceName }}{% endblock %}
+
+{% block beforeContent %}
+  {{
+    statementBreadcrumbs(pageTitle, {
+      text: "Payment statement status report",
+      href: "/status-report"
+    })
+  }}
+{% endblock %}
+
+{% block content %}
+  {{
+    contentBlock(pageTitle, "The statement status report is not currently available. Please try again later.")
+  }}
+{% endblock %}

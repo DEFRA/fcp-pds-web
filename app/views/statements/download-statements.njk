@@ -1,0 +1,180 @@
+{% extends '_layout.njk' %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{%
+  from 'macros/breadcrumbs/statement-breadcrumbs.njk' import statementBreadcrumbs
+%}
+
+{% set pageTitle = "Download payment statements" %}
+
+{% block pageTitle %}{{ pageTitle }} - {{ serviceName }}{% endblock %}
+
+{% block beforeContent %}
+  {{ statementBreadcrumbs(pageTitle) }}
+{% endblock %}
+
+{% block content %}
+  {% set filenameError = null %}
+  {% set schemeIdError = null %}
+  {% set marketingYearError = null %}
+  {% set frnError = null %}
+  {% set timestampError = null %}
+  {% set errorList = [] %}
+
+  {% if errors %}
+    {% for err in errors.details %}
+      {%
+        set field = (err.path and err.path[0]) or (err.context and err.context.key) or 'filename'
+      %}
+      {% if field == 'filename' %}{% set filenameError = { text: err.message } %}{% endif %}
+      {% if field == 'schemeId' %}{% set schemeIdError = { text: err.message } %}{% endif %}
+      {% if field == 'marketingYear' %}{% set marketingYearError = { text: err.message } %}{% endif %}
+      {% if field == 'frn' %}{% set frnError = { text: err.message } %}{% endif %}
+      {% if field == 'timestamp' %}{% set timestampError = { text: err.message } %}{% endif %}
+      {% set errorList = (errorList.push({ text: err.message, href: '#' + field }), errorList) %}
+    {% endfor %}
+  {% endif %}
+
+  {% set schemeItems = [] %}
+  {% for scheme in schemes %}
+    {%
+      set schemeItems = (schemeItems.push({
+        value: scheme.schemeId,
+        text: scheme.schemeName,
+        checked: scheme.schemeId == schemeId
+      }), schemeItems)
+    %}
+  {% endfor %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if errorList | length %}
+        {{
+          govukErrorSummary({
+            titleText: "There is a problem",
+            errorList: errorList
+          })
+        }}
+      {% endif %}
+
+      <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+
+      <p class="govuk-body">Statements provide customers with payment details.</p>
+      <p class="govuk-body">
+        You can search for a specific statement by entering the full file name,
+        or search for all of a customer's statements using the Firm Reference
+        Number (FRN).
+      </p>
+      <p class="govuk-body">
+        If you want to find statements for multiple customers, search using the
+        scheme and/or marketing year.
+      </p>
+
+      <form
+        method="POST"
+        action="/download-statements"
+        autocomplete="off"
+        novalidate>
+        <input
+          type="hidden"
+          name="crumb"
+          value="{{ crumb }}"
+        />
+
+        <h2 class="govuk-heading-m">Search criteria</h2>
+
+        {{
+          govukInput({
+            id: "filename",
+            name: "filename",
+            label: {
+              text: "Full filename",
+              classes: "govuk-label--s"
+            },
+            classes: "govuk-input--width-30",
+            value: filename,
+            errorMessage: filenameError
+          })
+        }}
+
+        {{
+          govukRadios({
+            idPrefix: "schemeId",
+            name: "schemeId",
+            classes: "govuk-radios--small",
+            fieldset: {
+              legend: {
+                text: "Scheme",
+                classes: "govuk-fieldset__legend--s"
+              }
+            },
+            items: schemeItems,
+            errorMessage: schemeIdError
+          })
+        }}
+
+        {{
+          govukInput({
+            id: "marketingYear",
+            name: "marketingYear",
+            label: {
+              text: "Marketing year",
+              classes: "govuk-label--s"
+            },
+            classes: "govuk-input--width-4",
+            inputmode: "numeric",
+            value: marketingYear,
+            errorMessage: marketingYearError
+          })
+        }}
+
+        {{
+          govukInput({
+            id: "frn",
+            name: "frn",
+            label: {
+              text: "Firm reference number (FRN)",
+              classes: "govuk-label--s"
+            },
+            classes: "govuk-input--width-10",
+            inputmode: "numeric",
+            value: frn,
+            errorMessage: frnError
+          })
+        }}
+
+        {{
+          govukInput({
+            id: "timestamp",
+            name: "timestamp",
+            label: {
+              text: "Timestamp",
+              classes: "govuk-label--s"
+            },
+            hint: {
+              text: "For example, 06-01-2026 18:00"
+            },
+            classes: "govuk-input--width-20",
+            value: timestamp,
+            errorMessage: timestampError
+          })
+        }}
+
+        <div class="govuk-button-group">
+          {{
+            govukButton({
+              text: "Search",
+              type: "submit"
+            })
+          }}
+          <a
+            class="govuk-link"
+            href="/download-statements">Clear search</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

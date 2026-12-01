@@ -1,15 +1,5 @@
 const { statementAbbreviations } = require('../constants/statement-abbreviations')
-
-const filenamePartLength = 6
-
-const FILENAME_PARTS = {
-  PREFIX: 0,        // "FFC"
-  DOCUMENT_TYPE: 1, // e.g., "PaymentDelinkedStatement", "PaymentStatement", etc.
-  SCHEME: 2,        // e.g., "DP"
-  YEAR: 3,          // e.g., "2024"
-  FRN: 4,           // e.g., "1100021264"
-  TIMESTAMP: 5      // e.g., "2025101508224868.pdf"
-}
+const { STATEMENT_FILENAME_PART_COUNT, STATEMENT_FILENAME_PARTS } = require('../constants/statement-filename-parts')
 
 const abbreviationToScheme = Object.fromEntries(
   Object.entries(statementAbbreviations).map(([id, abbr]) => [abbr, Number(id)])
@@ -23,19 +13,19 @@ const parseStatementFilename = (filename) => {
   const cleanFilename = filename.replace(/\.pdf$/i, '')
   const parts = cleanFilename.split('_')
 
-  if (parts.length < filenamePartLength) {
+  if (parts.length < STATEMENT_FILENAME_PART_COUNT) {
     return null
   }
 
-  if (parts[FILENAME_PARTS.PREFIX] !== 'FFC') {
+  if (parts[STATEMENT_FILENAME_PARTS.PREFIX] !== 'FFC') {
     return null
   }
 
-  const documentType = parts[FILENAME_PARTS.DOCUMENT_TYPE]
-  const schemeAbbreviation = parts[FILENAME_PARTS.SCHEME]
-  const year = parts[FILENAME_PARTS.YEAR]
-  const frn = parts[FILENAME_PARTS.FRN]
-  const timestamp = parts[FILENAME_PARTS.TIMESTAMP]
+  const documentType = parts[STATEMENT_FILENAME_PARTS.DOCUMENT_TYPE]
+  const schemeAbbreviation = parts[STATEMENT_FILENAME_PARTS.SCHEME]
+  const year = parts[STATEMENT_FILENAME_PARTS.YEAR]
+  const frn = parts[STATEMENT_FILENAME_PARTS.FRN]
+  const timestamp = parts[STATEMENT_FILENAME_PARTS.TIMESTAMP]
 
   return {
     documentType,

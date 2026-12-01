@@ -13,8 +13,8 @@ jest.mock('../../../app/constants/statement-abbreviations', () => ({
 
 const { createStatementResultFromService, apiBlobSearch } = require('../../../app/statements/search-helpers/api-blob-search')
 
-const mockDbSearch = require('../../../app/statements/statement-db-search').search
 const mockGetStatementsContainer = require('../../../app/statements/search-helpers/get-statement-parts').getStatementsContainer
+const mockDbSearch = require('../../../app/statements/statement-db-search').search
 const originalConsoleWarn = console.warn
 beforeAll(() => {
   console.warn = jest.fn()

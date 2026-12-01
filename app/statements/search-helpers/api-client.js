@@ -1,4 +1,5 @@
 const api = require('../../api')
+const { GET, POST } = require('../../constants/api-methods')
 const { NOT_FOUND } = require('../../constants/http-status-codes')
 
 const createTimeoutPromise = (ms) => {
@@ -57,7 +58,7 @@ const executeApiCall = async (
   breaker,
   timeoutMs,
   payload = null,
-  method = 'GET'
+  method = GET
 ) => {
   const fullUrl = `${endpoint}${path}`
 
@@ -73,7 +74,7 @@ const executeApiCall = async (
 
     let apiCall
 
-    if (method.toUpperCase() === 'POST') {
+    if (method.toUpperCase() === POST) {
       apiCall = api.postStatementPublisher(path, payload)
     } else {
       apiCall = api.getStatementPublisherData(path)

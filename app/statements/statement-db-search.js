@@ -1,6 +1,6 @@
-const config = require('../config')
-const { CircuitBreaker } = require('./search-helpers/circuit-breaker')
 const { executeApiCall } = require('./search-helpers/api-client')
+const { CircuitBreaker } = require('./search-helpers/circuit-breaker')
+const config = require('../config')
 const { buildFilenameQueryPath, buildSearchQueryPath } = require('./search-helpers/query-builder')
 
 const TIMEOUT_MS = config.get('statementDbTimeoutMs')

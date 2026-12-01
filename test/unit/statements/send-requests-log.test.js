@@ -2,8 +2,8 @@ jest.mock('../../../app/api', () => ({
   postStatementPublisher: jest.fn()
 }))
 
-const { sendRequestsLog } = require('../../../app/statements/search-helpers/send-requests-log')
 const api = require('../../../app/api')
+const { sendRequestsLog } = require('../../../app/statements/search-helpers/send-requests-log')
 
 describe('send-requests-log', () => {
   beforeEach(() => {

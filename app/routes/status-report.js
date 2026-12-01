@@ -3,9 +3,9 @@ const Path = require('node:path')
 const { getStatusReportResults, getStatusReportTypeItems } = require('../statements')
 const { getStatusReport } = require('../storage')
 
-const { applicationAdmin, statementViewer } = require('../auth/permissions')
 const { GET } = require('../constants/api-methods')
 const { STATEMENT_PATHS } = require('../constants/paths')
+const { applicationAdmin, statementViewer } = require('../auth/permissions')
 const { NO_STATUS_REPORT_FILENAME_ERROR, NO_STATUS_REPORT_SCHEME_ERROR } = require('../constants/validation-errors')
 const { STATEMENT_VIEWS } = require('../constants/views')
 

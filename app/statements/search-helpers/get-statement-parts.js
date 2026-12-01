@@ -1,35 +1,18 @@
 const config = require('../../config')
 const { getContainerClient } = require('../../storage/container-manager')
-const YEAR_START = 0
-const YEAR_END = 4
-const MONTH_START = 4
-const MONTH_END = 6
-const DAY_START = 6
-const DAY_END = 8
-const HOUR_START = 8
-const HOUR_END = 10
-const MINUTE_START = 10
-const MINUTE_END = 12
+const { STATEMENT_FILENAME_PART_COUNT, STATEMENT_FILENAME_PARTS, STATEMENT_TIMESTAMP_PARTS } = require('../../constants/statement-filename-parts')
+
+const { YEAR_START, YEAR_END, MONTH_START, MONTH_END, DAY_START, DAY_END, HOUR_START, HOUR_END, MINUTE_START, MINUTE_END } = STATEMENT_TIMESTAMP_PARTS
 
 const getStatementsContainer = () => getContainerClient(config.storageConfig.statementsContainer)
-
-const filenamePartLength = 6
-const FILENAME_PARTS = {
-  PREFIX: 0,
-  DOCUMENT_TYPE: 1,
-  SCHEME: 2,
-  YEAR: 3,
-  FRN: 4,
-  TIMESTAMP: 5
-}
 
 const parseFilename = (blobName) => {
   const baseFilename = blobName?.split('/').pop()
   const filenameParts = baseFilename?.split('_') || []
-  if (filenameParts.length < filenamePartLength) {
+  if (filenameParts.length < STATEMENT_FILENAME_PART_COUNT) {
     return null
   }
-  const timestamp16 = filenameParts[FILENAME_PARTS.TIMESTAMP].replace('.pdf', '')
+  const timestamp16 = filenameParts[STATEMENT_FILENAME_PARTS.TIMESTAMP].replace('.pdf', '')
   const timestampYear = timestamp16.substring(YEAR_START, YEAR_END)
   const timestampMonth = timestamp16.substring(MONTH_START, MONTH_END)
   const timestampDay = timestamp16.substring(DAY_START, DAY_END)
@@ -38,9 +21,9 @@ const parseFilename = (blobName) => {
   const readableDate = `${timestampDay}-${timestampMonth}-${timestampYear} ${timestampHour}:${timestampMinute}`
 
   return {
-    scheme: filenameParts[FILENAME_PARTS.SCHEME],
-    year: filenameParts[FILENAME_PARTS.YEAR],
-    frn: filenameParts[FILENAME_PARTS.FRN],
+    scheme: filenameParts[STATEMENT_FILENAME_PARTS.SCHEME],
+    year: filenameParts[STATEMENT_FILENAME_PARTS.YEAR],
+    frn: filenameParts[STATEMENT_FILENAME_PARTS.FRN],
     timestamp16,
     timestamp: readableDate
   }

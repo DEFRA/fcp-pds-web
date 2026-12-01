@@ -1,8 +1,8 @@
 jest.mock('../../../app/api')
 jest.mock('../../../app/statements/search-helpers/circuit-breaker')
 
-const { executeApiCall, createTimeoutPromise, isNotFoundError, isTimeoutError } = require('../../../app/statements/search-helpers/api-client')
 const api = require('../../../app/api')
+const { executeApiCall, createTimeoutPromise, isNotFoundError, isTimeoutError } = require('../../../app/statements/search-helpers/api-client')
 const { CircuitBreaker } = require('../../../app/statements/search-helpers/circuit-breaker')
 const { NOT_FOUND } = require('../../../app/constants/http-status-codes')
 

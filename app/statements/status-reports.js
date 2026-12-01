@@ -1,8 +1,8 @@
 const Path = require('node:path')
-const { getReportsByYearAndType } = require('../storage')
 const { STATEMENT_PATHS } = require('../constants/paths')
+const { BYTES_PER_KILO_BYTE } = require('../constants/payload-sizes')
+const { getReportsByYearAndType } = require('../storage')
 
-const BYTES_PER_UNIT = 1024
 const FILE_SIZE_UNITS = ['B', 'KB', 'MB', 'GB']
 const DEFAULT_FILE_TYPE = 'CSV'
 
@@ -34,8 +34,8 @@ const formatFileSize = (sizeInBytes) => {
   let size = bytes
   let unitIndex = 0
 
-  while (size >= BYTES_PER_UNIT && unitIndex < FILE_SIZE_UNITS.length - 1) {
-    size /= BYTES_PER_UNIT
+  while (size >= BYTES_PER_KILO_BYTE && unitIndex < FILE_SIZE_UNITS.length - 1) {
+    size /= BYTES_PER_KILO_BYTE
     unitIndex += 1
   }
 

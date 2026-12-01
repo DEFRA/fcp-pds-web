@@ -2,11 +2,11 @@ jest.mock('../../../app/statements/search-helpers/get-statement-parts')
 jest.mock('../../../app/statements/search-helpers/create-statement')
 jest.mock('../../../app/statements/statement-db-search')
 
+const { createStatementResult, createStatementResultFromDBRow } = require('../../../app/statements/search-helpers/create-statement')
 const { filenameSearch } = require('../../../app/statements/search-helpers/filename-search')
 const { getStatementsContainer, parseFilename } = require('../../../app/statements/search-helpers/get-statement-parts')
-const { createStatementResult, createStatementResultFromDBRow } = require('../../../app/statements/search-helpers/create-statement')
-const db = require('../../../app/statements/statement-db-search')
 const { NOT_FOUND } = require('../../../app/constants/http-status-codes')
+const db = require('../../../app/statements/statement-db-search')
 
 describe('filename-search', () => {
   let mockBlobClient

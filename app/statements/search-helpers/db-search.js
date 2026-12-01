@@ -1,6 +1,6 @@
-const db = require('../statement-db-search')
-const { statementAbbreviations } = require('../../constants/statement-abbreviations')
 const { createStatementResultFromDBRow } = require('./create-statement')
+const { statementAbbreviations } = require('../../constants/statement-abbreviations')
+const db = require('../statement-db-search')
 
 const dbSearch = async (pageLimit, offset, criteria = {}) => {
   const schemeShortName = criteria.schemeId ? statementAbbreviations[criteria.schemeId] : undefined

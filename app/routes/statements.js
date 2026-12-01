@@ -1,17 +1,23 @@
-const schema = require('./schemas/download-statements')
-const { downloadStatement, sendRequestsLog } = require('../statements')
 const { buildViewContext, handleSchemesError, prepareSearchParams, performSearch } = require('../statements/search-helpers/download-helper')
+const schema = require('./schemas/download-statements')
 const { getStatementSchemes } = require('../helpers')
+const { downloadStatement, sendRequestsLog } = require('../statements')
 
-const { applicationAdmin, statementViewer } = require('../auth/permissions')
 const { GET, POST } = require('../constants/api-methods')
+const { DEFAULT_PER_PAGE } = require('../constants/default-pagination-values')
 const { BAD_REQUEST, SEE_OTHER, SUCCESS, NOT_FOUND, INTERNAL_SERVER_ERROR, FORBIDDEN } = require('../constants/http-status-codes')
 const { STATEMENT_PATHS } = require('../constants/paths')
+const { applicationAdmin, statementViewer } = require('../auth/permissions')
 const { STATEMENT_REQUEST_TYPES } = require('../constants/statement-request-types')
+const {
+  SCHEMES_LOAD_ERROR,
+  STATEMENT_ACCESS_DENIED_ERROR,
+  STATEMENT_DOWNLOAD_ERROR,
+  STATEMENT_NOT_FOUND_ERROR,
+  STATEMENT_SEARCH_ERROR
+} = require('../constants/validation-errors')
 const { STATEMENT_VIEWS } = require('../constants/views')
 
-const SCHEMES_ERROR = 'Unable to load schemes. Please try again later.'
-const FILE_LIMIT = 2500
 const SEARCH_PARAM_FIELDS = ['filename', 'schemeId', 'marketingYear', 'frn', 'timestamp', 'limit']
 const AUTH_SCOPE = { scope: [applicationAdmin, statementViewer] }
 
@@ -26,7 +32,7 @@ const handleGetDownloadStatements = async (request, h) => {
     return h.view(STATEMENT_VIEWS.DOWNLOAD_STATEMENTS, buildViewContext(schemes, {}, { crumb: request.plugins.crumb }))
   } catch (err) {
     console.error('Error fetching schemes:', err)
-    return handleSchemesError(h, SCHEMES_ERROR)
+    return handleSchemesError(h, SCHEMES_LOAD_ERROR)
   }
 }
 
@@ -39,7 +45,7 @@ const handleDownloadStatementsValidationFailure = async (request, h, error) => {
       .takeover()
   } catch (err) {
     console.error('Error fetching schemes in validation failure:', err)
-    return handleSchemesError(h, SCHEMES_ERROR)
+    return handleSchemesError(h, SCHEMES_LOAD_ERROR)
   }
 }
 
@@ -64,7 +70,7 @@ const handleStatementResultsValidationFailure = (request, h, error) => {
 
 const handleGetStatementResults = async (request, h) => {
   try {
-    const { searchCriteria, limit, offsetOrToken } = prepareSearchParams(request.query, FILE_LIMIT)
+    const { searchCriteria, limit, offsetOrToken } = prepareSearchParams(request.query, DEFAULT_PER_PAGE)
     const searchResult = await performSearch(searchCriteria, limit, offsetOrToken, getUsername(request))
 
     if (searchResult?.error) {
@@ -79,7 +85,7 @@ const handleGetStatementResults = async (request, h) => {
     }))
   } catch (err) {
     console.error('Error in GET statement-results handler:', err)
-    const error = { message: err.message || 'An error occurred while searching for statements' }
+    const error = { message: err.message || STATEMENT_SEARCH_ERROR }
     return h.view(STATEMENT_VIEWS.STATEMENT_RESULTS, buildViewContext(null, request.query, { additionalContext: { error } }))
   }
 }
@@ -104,12 +110,12 @@ const handleDownloadFile = async (request, h) => {
   } catch (err) {
     console.error('Download error:', err)
     if (err.statusCode === FORBIDDEN) {
-      return h.response({ error: 'Access denied' }).code(FORBIDDEN)
+      return h.response({ error: STATEMENT_ACCESS_DENIED_ERROR }).code(FORBIDDEN)
     }
     if (err.statusCode === NOT_FOUND || err.code === 'BlobNotFound') {
-      return h.response({ error: 'Statement not found' }).code(NOT_FOUND)
+      return h.response({ error: STATEMENT_NOT_FOUND_ERROR }).code(NOT_FOUND)
     }
-    return h.response({ error: 'An error occurred while downloading the statement' }).code(INTERNAL_SERVER_ERROR)
+    return h.response({ error: STATEMENT_DOWNLOAD_ERROR }).code(INTERNAL_SERVER_ERROR)
   }
 }
 

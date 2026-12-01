@@ -9,9 +9,9 @@ jest.mock('../../../app/constants/statement-abbreviations', () => ({
   }
 }))
 
+const { createStatementResultFromDBRow } = require('../../../app/statements/search-helpers/create-statement')
 const { dbSearch } = require('../../../app/statements/search-helpers/db-search')
 const db = require('../../../app/statements/statement-db-search')
-const { createStatementResultFromDBRow } = require('../../../app/statements/search-helpers/create-statement')
 
 describe('db-search', () => {
   beforeEach(() => {

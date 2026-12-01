@@ -5,13 +5,13 @@ jest.mock('../../../app/statements/search-helpers/api-blob-search')
 jest.mock('../../../app/statements/search-helpers/download-statement')
 jest.mock('../../../app/statements/search-helpers/send-requests-log')
 
-const { searchStatements, downloadStatement } = require('../../../app/statements/statement-search')
-const { filenameSearch } = require('../../../app/statements/search-helpers/filename-search')
+const { apiBlobSearch } = require('../../../app/statements/search-helpers/api-blob-search')
 const { constructedFilenameSearch } = require('../../../app/statements/search-helpers/constructed-filename-search')
 const { dbSearch } = require('../../../app/statements/search-helpers/db-search')
-const { apiBlobSearch } = require('../../../app/statements/search-helpers/api-blob-search')
 const { downloadStatement: downloadStatementHelper } = require('../../../app/statements/search-helpers/download-statement')
+const { filenameSearch } = require('../../../app/statements/search-helpers/filename-search')
 const { sendRequestsLog } = require('../../../app/statements/search-helpers/send-requests-log')
+const { searchStatements, downloadStatement } = require('../../../app/statements/statement-search')
 
 describe('statement-search', () => {
   beforeEach(() => {

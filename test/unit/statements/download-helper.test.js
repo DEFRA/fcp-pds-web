@@ -10,9 +10,9 @@ const {
   prepareSearchParams,
   performSearch
 } = require('../../../app/statements/search-helpers/download-helper')
-const { searchStatements } = require('../../../app/statements/statement-search')
-const { parseStatementFilename } = require('../../../app/helpers/parse-statement-filename')
 const { INTERNAL_SERVER_ERROR } = require('../../../app/constants/http-status-codes')
+const { parseStatementFilename } = require('../../../app/helpers/parse-statement-filename')
+const { searchStatements } = require('../../../app/statements/statement-search')
 
 describe('download-helper utilities', () => {
   let consoleInfoSpy

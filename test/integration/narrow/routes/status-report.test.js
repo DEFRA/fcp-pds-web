@@ -4,12 +4,12 @@ jest.mock('../../../../app/storage', () => ({
 }))
 jest.mock('../../../../app/auth')
 
-const { Readable } = require('node:stream')
 const cheerio = require('cheerio')
 const { STATEMENT_PATHS } = require('../../../../app/constants/paths')
-const { getReportsByYearAndType, getStatusReport } = require('../../../../app/storage')
 const { statementViewer, applicationAdmin, closureViewer } = require('../../../../app/auth/permissions')
 const { createServer } = require('../../../../app/server')
+const { getReportsByYearAndType, getStatusReport } = require('../../../../app/storage')
+const { Readable } = require('node:stream')
 const { testPageAccess } = require('../../../helpers/test-page-access')
 
 const REPORT_LIST = {

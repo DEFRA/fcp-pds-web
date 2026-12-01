@@ -15,10 +15,10 @@ jest.mock('../../../app/api', () => ({
 }))
 // DO NOT mock CircuitBreaker - it's instantiated at module load time before jest.mock takes effect
 
-const { getByFilename, search, getCircuitState } = require('../../../app/statements/statement-db-search')
-const config = require('../../../app/config')
 const { executeApiCall } = require('../../../app/statements/search-helpers/api-client')
+const config = require('../../../app/config')
 const { buildFilenameQueryPath, buildSearchQueryPath } = require('../../../app/statements/search-helpers/query-builder')
+const { getByFilename, search, getCircuitState } = require('../../../app/statements/statement-db-search')
 
 describe('statement-db-search', () => {
   beforeEach(() => {

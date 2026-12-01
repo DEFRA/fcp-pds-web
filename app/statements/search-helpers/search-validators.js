@@ -1,11 +1,10 @@
+const { DEFAULT_STATEMENT_SEARCH_LIMIT } = require('../../constants/default-pagination-values')
 const { MAX_STATEMENTS_PER_PAGE } = require('../../constants/min-max-values')
-
-const DEFAULT_SEARCH_LIMIT = 100
 
 const validateAndNormalizeLimit = (limit) => {
   const normalized = Number(limit)
   if (Number.isNaN(normalized)) {
-    return DEFAULT_SEARCH_LIMIT
+    return DEFAULT_STATEMENT_SEARCH_LIMIT
   }
   return Math.min(normalized, MAX_STATEMENTS_PER_PAGE)
 }
@@ -26,7 +25,6 @@ const hasCriteria = (criteria) => {
 }
 
 module.exports = {
-  DEFAULT_SEARCH_LIMIT,
   validateAndNormalizeLimit,
   validateOffset,
   hasCriteria

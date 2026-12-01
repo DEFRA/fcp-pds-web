@@ -2,8 +2,8 @@ jest.mock('../../../app/storage', () => ({
   getReportsByYearAndType: jest.fn()
 }))
 
-const { getReportsByYearAndType } = require('../../../app/storage')
 const { formatFileSize, getFileType, getStatusReportResults, getStatusReportTypeItems } = require('../../../app/statements/status-reports')
+const { getReportsByYearAndType } = require('../../../app/storage')
 
 describe('status-reports', () => {
   beforeEach(() => {

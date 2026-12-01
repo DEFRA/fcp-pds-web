@@ -8,14 +8,14 @@ jest.mock('../../../../app/statements/statement-search', () => ({
   downloadStatement: jest.fn()
 }))
 
-const { Readable } = require('node:stream')
-const cheerio = require('cheerio')
-const { createServer } = require('../../../../app/server')
-const { statementViewer, closureViewer } = require('../../../../app/auth/permissions')
 const { postStatementPublisher } = require('../../../../app/api')
-const { searchStatements, downloadStatement } = require('../../../../app/statements/statement-search')
-const { STATEMENT_PATHS } = require('../../../../app/constants/paths')
+const cheerio = require('cheerio')
 const getCrumbs = require('../../../helpers/get-crumbs')
+const { STATEMENT_PATHS } = require('../../../../app/constants/paths')
+const { statementViewer, closureViewer } = require('../../../../app/auth/permissions')
+const { createServer } = require('../../../../app/server')
+const { searchStatements, downloadStatement } = require('../../../../app/statements/statement-search')
+const { Readable } = require('node:stream')
 const { testPageAccess } = require('../../../helpers/test-page-access')
 
 const FILENAME = 'FFC_PaymentDelinkedStatement_DP_2024_1100021264_2025101508224868.pdf'

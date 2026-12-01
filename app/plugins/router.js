@@ -18,8 +18,8 @@ const routes = [].concat(
   require('../routes/sequence'),
   require('../routes/sitemap'),
   require('../routes/statements'),
-  require('../routes/status-report'),
-  require('../routes/static')
+  require('../routes/static'),
+  require('../routes/status-report')
 )
 
 if (config.batchGeneratorEnabled) {

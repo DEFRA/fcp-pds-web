@@ -1,8 +1,8 @@
-const { getStatementsContainer } = require('./get-statement-parts')
 const { createStatementResult, createStatementResultFromDBRow } = require('./create-statement')
-const statementDBSearch = require('../statement-db-search')
-const { NOT_FOUND } = require('../../constants/http-status-codes')
+const { getStatementsContainer } = require('./get-statement-parts')
 const { parseFilename } = require('./get-statement-parts')
+const { NOT_FOUND } = require('../../constants/http-status-codes')
+const statementDBSearch = require('../statement-db-search')
 
 const createBasicStatementResult = (filename, props) => ({
   statements: [{

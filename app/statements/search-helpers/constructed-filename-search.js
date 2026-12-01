@@ -1,5 +1,5 @@
-const { statementAbbreviations } = require('../../constants/statement-abbreviations')
 const { filenameSearch } = require('./filename-search')
+const { statementAbbreviations } = require('../../constants/statement-abbreviations')
 
 const constructedFilenameSearch = async (criteria) => {
   if (!(criteria?.schemeId && criteria?.marketingYear && criteria?.frn && criteria?.timestamp)) {

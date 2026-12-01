@@ -7,8 +7,8 @@ jest.mock('../../../app/constants/statement-abbreviations', () => ({
   }
 }))
 
-const { getStatementSchemes } = require('../../../app/helpers/get-statement-schemes')
 const { getSchemes } = require('../../../app/helpers/get-schemes')
+const { getStatementSchemes } = require('../../../app/helpers/get-statement-schemes')
 
 describe('get-statement-schemes', () => {
   beforeEach(() => {

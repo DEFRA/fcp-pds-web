@@ -1,10 +1,19 @@
 const Joi = require('joi')
-const minFRN = 1000000000
-const maxFRN = 9999999999
-const minYear = 2020
-const maxYear = 2099
-const limitStart = 1
-const limitEnd = 10000
+const { MIN_FRN, MAX_FRN, MIN_MARKETING_YEAR, MAX_YEAR, MIN_STATEMENTS_PER_PAGE, MAX_STATEMENTS_PER_PAGE } = require('../../constants/min-max-values')
+const {
+  FRN_NOT_INTEGER_ERROR,
+  FRN_NOT_NUMBER_ERROR,
+  FRN_TOO_HIGH_ERROR,
+  FRN_TOO_LOW_ERROR,
+  INVALID_STATEMENT_FILENAME_ERROR,
+  INVALID_STATEMENT_TIMESTAMP_ERROR,
+  MARKETING_YEAR_NOT_INTEGER_ERROR,
+  MARKETING_YEAR_NOT_NUMBER_ERROR,
+  MARKETING_YEAR_TOO_HIGH_ERROR,
+  MARKETING_YEAR_TOO_LOW_ERROR,
+  NO_STATEMENT_SEARCH_CRITERIA_ERROR,
+  STATEMENT_SEARCH_COMBINED_CRITERIA_ERROR
+} = require('../../constants/validation-errors')
 
 module.exports = Joi.object({
   filename: Joi.string()
@@ -13,7 +22,7 @@ module.exports = Joi.object({
     .pattern(/^FFC_(PaymentDelinkedStatement|PaymentSfi23QuarterlyStatement)_[A-Z]+_\d{4}_\d{10}_\d{16}\.pdf$/i)
     .error(errors => {
       errors.forEach(err => {
-        err.message = 'Filename must match format either: FFC_PaymentDelinkedStatement_ or FFC_PaymentSfi23QuarterlyStatement_ Then: [Scheme]_[Year]_[FRN]_[Timestamp].pdf'
+        err.message = INVALID_STATEMENT_FILENAME_ERROR
       })
       return errors
     }),
@@ -23,27 +32,27 @@ module.exports = Joi.object({
     .allow('', null),
   marketingYear: Joi.number()
     .integer()
-    .min(minYear)
-    .max(maxYear)
+    .min(MIN_MARKETING_YEAR)
+    .max(MAX_YEAR)
     .optional()
     .allow('', null)
     .messages({
-      'number.base': 'Marketing year must be a number',
-      'number.integer': 'Marketing year must be an integer',
-      'number.min': `Marketing year must be greater than or equal to ${minYear}`,
-      'number.max': `Marketing year must be less than or equal to ${maxYear}`
+      'number.base': MARKETING_YEAR_NOT_NUMBER_ERROR,
+      'number.integer': MARKETING_YEAR_NOT_INTEGER_ERROR,
+      'number.min': MARKETING_YEAR_TOO_LOW_ERROR,
+      'number.max': MARKETING_YEAR_TOO_HIGH_ERROR
     }),
   frn: Joi.number()
     .integer()
-    .min(minFRN)
-    .max(maxFRN)
+    .min(MIN_FRN)
+    .max(MAX_FRN)
     .optional()
     .allow('', null)
     .messages({
-      'number.base': 'FRN must be a number',
-      'number.integer': 'FRN must be an integer',
-      'number.min': `FRN must be greater than or equal to ${minFRN}`,
-      'number.max': `FRN must be less than or equal to ${maxFRN}`
+      'number.base': FRN_NOT_NUMBER_ERROR,
+      'number.integer': FRN_NOT_INTEGER_ERROR,
+      'number.min': FRN_TOO_LOW_ERROR,
+      'number.max': FRN_TOO_HIGH_ERROR
     }),
   timestamp: Joi.alternatives().try(
     // Format 1: DD-MM-YYYY (e.g., 25-12-2026)
@@ -57,14 +66,14 @@ module.exports = Joi.object({
     .allow('', null)
     .error(errors => {
       errors.forEach(err => {
-        err.message = 'Timestamp must be in the format DD-MM-YYYY, DD-MM-YYYY HH:MM or a 16 digit timestamp (e.g., 2026122514300000)'
+        err.message = INVALID_STATEMENT_TIMESTAMP_ERROR
       })
       return errors
     }),
   limit: Joi.number()
     .integer()
-    .min(limitStart)
-    .max(limitEnd)
+    .min(MIN_STATEMENTS_PER_PAGE)
+    .max(MAX_STATEMENTS_PER_PAGE)
     .optional(),
   continuationToken: Joi.string()
     .optional()
@@ -87,11 +96,11 @@ module.exports = Joi.object({
   )
 
   if (!hasFilename && !hasOtherCriteria) {
-    return helpers.message('At least one search criterion must be provided')
+    return helpers.message(NO_STATEMENT_SEARCH_CRITERIA_ERROR)
   }
 
   if (hasFilename && hasOtherCriteria) {
-    return helpers.message('Please search using either the full filename OR individual criteria, not both')
+    return helpers.message(STATEMENT_SEARCH_COMBINED_CRITERIA_ERROR)
   }
 
   return value

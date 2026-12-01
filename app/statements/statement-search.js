@@ -39,7 +39,6 @@ const searchStatements = async (criteria, limit = DEFAULT_SEARCH_LIMIT, offset =
 
   const filenameResult = await filenameSearch(criteria)
   if (filenameResult) {
-    // A full filename search is exact, so an empty result is final
     return filenameResult
   }
 

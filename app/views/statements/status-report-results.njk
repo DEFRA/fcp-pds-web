@@ -1,47 +1,50 @@
 {% extends "_layout.njk" %}
 
-{%
-  from 'macros/breadcrumbs/statement-breadcrumbs.njk' import statementBreadcrumbs
-%}
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
 
 {% block pageTitle %}{{ reportTitle }} - {{ serviceName }}{% endblock %}
 
 {% block beforeContent %}
   {{
-    statementBreadcrumbs(reportTitle, {
-      text: "Payment statement status report",
-      href: "/status-report"
+    govukBreadcrumbs({
+      items: [{
+        text: "Home",
+        href: "/"
+      },{
+        text: "Payment statement status report",
+        href: "/status-report"
+      }, {
+        text: reportTitle
+      }]
     })
   }}
 {% endblock %}
 
 {% block content %}
-  <div class="govuk-grid-row">
-    <div class="govuk-grid-column-two-thirds">
-      <h1 class="govuk-heading-l">{{ reportTitle }}</h1>
+  <h1 class="govuk-heading-l">{{ reportTitle }}</h1>
 
-      <p class="govuk-body">
-        Download available reports as a CSV file to your device or
-        <a
-          class="govuk-link"
-          href="/status-report">start a new search</a>.
-      </p>
+  <p class="govuk-body">
+    Download available reports as a CSV file to your device or
+    <a
+      class="govuk-link"
+      href="/status-report">start a new search</a>.
+  </p>
 
-      <h2 class="govuk-heading-m">Available reports</h2>
+  <h2 class="govuk-heading-m">Available reports</h2>
 
-      {% if reportRows.length %}
-        <ul class="govuk-list">
-          {% for report in reportRows %}
-            <li class="status-report-row">
-              <a
-                class="govuk-link"
-                href="{{ report.prepareHref }}">{{ report.date }} {{ report.fileType }} {{ report.fileSize }}</a>
-            </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <p class="govuk-body">No reports are available for this scheme.</p>
-      {% endif %}
+  {% if reportRows.length %}
+    <div class="govuk-summary-list">
+      {% for report in reportRows %}
+        <div class="govuk-summary-list__row status-report-row">
+          <a
+            class="govuk-link"
+            href="{{ report.prepareHref }}">{{ report.date }} {{
+              report.fileType
+            }} {{ report.fileSize }}</a>
+        </div>
+      {% endfor %}
     </div>
-  </div>
+  {% else %}
+    <p class="govuk-body">No reports are available for this scheme and year.</p>
+  {% endif %}
 {% endblock %}

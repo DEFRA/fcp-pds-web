@@ -1,5 +1,4 @@
 const schema = require('../../../../app/routes/schemas/download-statements')
-const { INVALID_FRN_ERROR, INVALID_MARKETING_YEAR_ERROR } = require('../../../../app/constants/validation-errors')
 
 describe('download-statements schema', () => {
   describe('valid payloads', () => {
@@ -372,7 +371,7 @@ describe('download-statements schema', () => {
       const { error } = schema.validate(payload)
 
       expect(error).toBeDefined()
-      expect(error.details[0].message).toBe(INVALID_MARKETING_YEAR_ERROR)
+      expect(error.details[0].message).toContain('greater than or equal to 2020')
     })
 
     test('should reject year above maximum (2100)', () => {
@@ -381,7 +380,7 @@ describe('download-statements schema', () => {
       const { error } = schema.validate(payload)
 
       expect(error).toBeDefined()
-      expect(error.details[0].message).toBe(INVALID_MARKETING_YEAR_ERROR)
+      expect(error.details[0].message).toContain('less than or equal to 2099')
     })
 
     test('should reject non-integer year', () => {
@@ -390,7 +389,7 @@ describe('download-statements schema', () => {
       const { error } = schema.validate(payload)
 
       expect(error).toBeDefined()
-      expect(error.details[0].message).toBe(INVALID_MARKETING_YEAR_ERROR)
+      expect(error.details[0].message).toContain('integer')
     })
 
     test('should reject string year', () => {
@@ -399,7 +398,7 @@ describe('download-statements schema', () => {
       const { error } = schema.validate(payload)
 
       expect(error).toBeDefined()
-      expect(error.details[0].message).toBe(INVALID_MARKETING_YEAR_ERROR)
+      expect(error.details[0].message).toContain('number')
     })
 
     test('should reject year 0', () => {
@@ -450,7 +449,7 @@ describe('download-statements schema', () => {
       const { error } = schema.validate(payload)
 
       expect(error).toBeDefined()
-      expect(error.details[0].message).toBe(INVALID_FRN_ERROR)
+      expect(error.details[0].message).toContain('greater than or equal to 1000000000')
     })
 
     test('should reject FRN above maximum (10000000000)', () => {
@@ -459,7 +458,7 @@ describe('download-statements schema', () => {
       const { error } = schema.validate(payload)
 
       expect(error).toBeDefined()
-      expect(error.details[0].message).toBe(INVALID_FRN_ERROR)
+      expect(error.details[0].message).toContain('less than or equal to 9999999999')
     })
 
     test('should reject non-integer FRN', () => {
@@ -468,7 +467,7 @@ describe('download-statements schema', () => {
       const { error } = schema.validate(payload)
 
       expect(error).toBeDefined()
-      expect(error.details[0].message).toBe(INVALID_FRN_ERROR)
+      expect(error.details[0].message).toContain('integer')
     })
 
     test('should reject string FRN', () => {
@@ -477,7 +476,7 @@ describe('download-statements schema', () => {
       const { error } = schema.validate(payload)
 
       expect(error).toBeDefined()
-      expect(error.details[0].message).toBe(INVALID_FRN_ERROR)
+      expect(error.details[0].message).toContain('number')
     })
 
     test('should reject FRN 0 when no other criteria provided', () => {
@@ -486,7 +485,7 @@ describe('download-statements schema', () => {
       const { error } = schema.validate(payload)
 
       expect(error).toBeDefined()
-      expect(error.details[0].message).toBe(INVALID_FRN_ERROR)
+      expect(error.details[0].message).toContain('greater than or equal to 1000000000')
     })
 
     test('should reject negative FRN', () => {
@@ -783,25 +782,6 @@ describe('download-statements schema', () => {
       const payload = { schemeId: { value: 1 } }
 
       const { error } = schema.validate(payload)
-
-      expect(error).toBeDefined()
-    })
-  })
-
-  describe('pagination', () => {
-    test('should accept page and perPage alongside search criteria', () => {
-      const { error } = schema.validate({ frn: 1100021264, page: 2, perPage: 5000 })
-
-      expect(error).toBeUndefined()
-    })
-
-    test.each([
-      ['page below 1', { page: 0 }],
-      ['perPage below 1', { perPage: 0 }],
-      ['perPage above the maximum', { perPage: 10001 }],
-      ['non-integer page', { page: 1.5 }]
-    ])('should reject %s', (_name, pagination) => {
-      const { error } = schema.validate({ frn: 1100021264, ...pagination })
 
       expect(error).toBeDefined()
     })

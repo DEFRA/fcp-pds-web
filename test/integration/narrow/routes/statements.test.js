@@ -15,12 +15,12 @@ const { statementViewer, closureViewer } = require('../../../../app/auth/permiss
 const { postStatementPublisher } = require('../../../../app/api')
 const { searchStatements, downloadStatement } = require('../../../../app/statements/statement-search')
 const { STATEMENT_PATHS } = require('../../../../app/constants/paths')
-const { INVALID_FRN_ERROR, NO_STATEMENT_SEARCH_CRITERIA_ERROR, STATEMENT_SEARCH_COMBINED_CRITERIA_ERROR } = require('../../../../app/constants/validation-errors')
 const getCrumbs = require('../../../helpers/get-crumbs')
 const { testPageAccess } = require('../../../helpers/test-page-access')
 
 const FILENAME = 'FFC_PaymentDelinkedStatement_DP_2024_1100021264_2025101508224868.pdf'
 const STATEMENT = { filename: FILENAME, scheme: 'DP', year: '2024', frn: '1100021264', timestamp: '15-10-2025 08:22' }
+const COMBINED_CRITERIA_ERROR = 'Please search using either the full filename OR individual criteria, not both'
 
 describe('Statements routes', () => {
   let server
@@ -28,6 +28,8 @@ describe('Statements routes', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks()
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    jest.spyOn(console, 'info').mockImplementation(() => {})
     auth = { strategy: 'session-auth', credentials: { scope: [statementViewer], account: { name: 'Test User' } } }
     server = await createServer()
     await server.initialize()
@@ -54,6 +56,13 @@ describe('Statements routes', () => {
       expect($('input[name="crumb"]').val()).toBeTruthy()
     })
 
+    test('renders the search and clear buttons', async () => {
+      const { $ } = await getPage(STATEMENT_PATHS.DOWNLOAD_STATEMENTS)
+
+      expect($('#report-submit').text().trim()).toBe('Search')
+      expect($('button.govuk-button--secondary').text().trim()).toBe('Clear')
+    })
+
     test('renders breadcrumbs back to home', async () => {
       const { $ } = await getPage(STATEMENT_PATHS.DOWNLOAD_STATEMENTS)
 
@@ -75,25 +84,25 @@ describe('Statements routes', () => {
       return { res, $: cheerio.load(res.payload) }
     }
 
-    test('redirects to the first page of results with the search filters', async () => {
+    test('redirects to the first page of results with the search criteria', async () => {
       const { res } = await postSearch({ frn: '1100021264', marketingYear: '2024', timestamp: '' })
 
-      expect(res.statusCode).toBe(302)
-      expect(res.headers.location).toBe('/statement-results?page=1&perPage=2500&marketingYear=2024&frn=1100021264')
+      expect(res.statusCode).toBe(303)
+      expect(res.headers.location).toBe('/statement-results?marketingYear=2024&frn=1100021264&pageNumber=0')
     })
 
     test('re-renders the form with an error when no criteria are provided', async () => {
       const { res, $ } = await postSearch({})
 
       expect(res.statusCode).toBe(400)
-      expect($('.govuk-error-summary').text()).toContain(NO_STATEMENT_SEARCH_CRITERIA_ERROR)
+      expect($('.govuk-error-summary').text()).toContain('At least one search criterion must be provided')
     })
 
     test('re-renders the form with an error when filename and criteria are combined', async () => {
       const { res, $ } = await postSearch({ filename: FILENAME, frn: '1100021264' })
 
       expect(res.statusCode).toBe(400)
-      expect($('.govuk-error-summary').text()).toContain(STATEMENT_SEARCH_COMBINED_CRITERIA_ERROR)
+      expect($('.govuk-error-summary').text()).toContain(COMBINED_CRITERIA_ERROR)
     })
 
     test('links the error summary to the invalid field and keeps entered values', async () => {
@@ -101,7 +110,7 @@ describe('Statements routes', () => {
 
       expect(res.statusCode).toBe(400)
       expect($('.govuk-error-summary a').attr('href')).toBe('#frn')
-      expect($('#frn-error').text()).toContain(INVALID_FRN_ERROR)
+      expect($('#frn-error').text()).toContain('FRN must be greater than or equal to 1000000000')
       expect($('#frn').val()).toBe('123')
       expect($('#marketingYear').val()).toBe('2024')
     })
@@ -111,7 +120,7 @@ describe('Statements routes', () => {
     test('renders matching statements with download links', async () => {
       searchStatements.mockResolvedValue({ statements: [STATEMENT], totalCount: 1 })
 
-      const { res, $ } = await getPage(`${STATEMENT_PATHS.STATEMENT_RESULTS}?frn=1100021264`)
+      const { res, $ } = await getPage(`${STATEMENT_PATHS.STATEMENT_RESULTS}?frn=1100021264&pageNumber=0`)
 
       expect(res.statusCode).toBe(200)
       expect(searchStatements).toHaveBeenCalledWith(expect.objectContaining({ frn: 1100021264 }), 2500, 0, 'Test User')
@@ -121,16 +130,25 @@ describe('Statements routes', () => {
       expect($('.govuk-pagination')).toHaveLength(0)
     })
 
-    test('renders pagination links that keep the search filters', async () => {
+    test('renders pagination that submits the search form for the selected page', async () => {
       searchStatements.mockResolvedValue({ statements: [STATEMENT], totalCount: 6000 })
 
-      const { $ } = await getPage(`${STATEMENT_PATHS.STATEMENT_RESULTS}?frn=1100021264&page=2&perPage=2500`)
+      const { $ } = await getPage(`${STATEMENT_PATHS.STATEMENT_RESULTS}?frn=1100021264&pageNumber=1`)
 
       expect(searchStatements).toHaveBeenCalledWith(expect.any(Object), 2500, 2500, 'Test User')
       expect($('title').text()).toContain('Page 2')
-      expect($('.govuk-pagination__prev a').attr('href')).toBe('?page=1&perPage=2500&frn=1100021264')
-      expect($('.govuk-pagination__next a').attr('href')).toBe('?page=3&perPage=2500&frn=1100021264')
-      expect($('a[href="?page=1&perPage=5000&frn=1100021264"]').text()).toBe('5000')
+      expect($('#pagination-form input[name="frn"]').val()).toBe('1100021264')
+      expect($('#pagination-form input[name="limit"]').val()).toBe('2500')
+      expect($('.govuk-pagination__next a').attr('onclick')).toContain('.value = 2;')
+      expect($('a[href="?limit=5000&pageNumber=0&frn=1100021264"]').text()).toBe('5000')
+    })
+
+    test('uses the selected records per page', async () => {
+      searchStatements.mockResolvedValue({ statements: [STATEMENT], totalCount: 12000 })
+
+      await getPage(`${STATEMENT_PATHS.STATEMENT_RESULTS}?frn=1100021264&limit=5000&pageNumber=2`)
+
+      expect(searchStatements).toHaveBeenCalledWith(expect.any(Object), 5000, 10000, 'Test User')
     })
 
     test('renders the no results message when nothing matches', async () => {
@@ -143,15 +161,12 @@ describe('Statements routes', () => {
     })
 
     test('renders the search error when the statement service fails', async () => {
-      jest.spyOn(console, 'error').mockImplementation(() => {})
-      searchStatements.mockRejectedValue(new Error('connect ECONNREFUSED 127.0.0.1:3010'))
+      searchStatements.mockRejectedValue(new Error('Statement service unavailable'))
 
       const { res, $ } = await getPage(`${STATEMENT_PATHS.STATEMENT_RESULTS}?frn=1100021264`)
 
       expect(res.statusCode).toBe(200)
-      expect($('.govuk-error-summary').text()).toContain('Statements could not be searched at this time')
-      expect(res.payload).not.toContain('ECONNREFUSED')
-      expect(res.payload).not.toContain('No statements were found')
+      expect($('.govuk-error-summary').text()).toContain('Statement service unavailable')
     })
 
     test('returns 400 with the validation error when the query is invalid', async () => {
@@ -159,7 +174,7 @@ describe('Statements routes', () => {
 
       expect(res.statusCode).toBe(400)
       expect(searchStatements).not.toHaveBeenCalled()
-      expect($('.govuk-error-summary').text()).toContain(INVALID_FRN_ERROR)
+      expect($('.govuk-error-summary').text()).toContain('FRN must be greater than or equal to 1000000000')
     })
   })
 
@@ -183,41 +198,39 @@ describe('Statements routes', () => {
     test.each([
       ['a BlobNotFound code', { code: 'BlobNotFound' }],
       ['a 404 status', { statusCode: 404 }]
-    ])('renders the not found page for %s', async (_name, props) => {
+    ])('returns statement not found for %s', async (_name, props) => {
       downloadStatement.mockRejectedValue(Object.assign(new Error('not found'), props))
 
       const { res } = await getPage(`/download-statements/download/${FILENAME}`)
 
       expect(res.statusCode).toBe(404)
+      expect(JSON.parse(res.payload)).toEqual({ error: 'Statement not found' })
     })
 
-    test('renders the not authorised page when storage denies access', async () => {
+    test('returns access denied when storage denies access', async () => {
       downloadStatement.mockRejectedValue(Object.assign(new Error('denied'), { statusCode: 403 }))
 
       const { res } = await getPage(`/download-statements/download/${FILENAME}`)
 
       expect(res.statusCode).toBe(403)
+      expect(JSON.parse(res.payload)).toEqual({ error: 'Access denied' })
     })
 
-    test('renders the error page for unexpected failures', async () => {
-      jest.spyOn(console, 'error').mockImplementation(() => {})
+    test('returns a download error for unexpected failures', async () => {
       downloadStatement.mockRejectedValue(new Error('storage unavailable'))
 
-      const { res, $ } = await getPage(`/download-statements/download/${FILENAME}`)
+      const { res } = await getPage(`/download-statements/download/${FILENAME}`)
 
       expect(res.statusCode).toBe(500)
-      expect($('h1').length).toBe(1)
+      expect(JSON.parse(res.payload)).toEqual({ error: 'An error occurred while downloading the statement' })
     })
 
-    test('renders the error page and does not download when the request log fails', async () => {
-      jest.spyOn(console, 'error').mockImplementation(() => {})
-      const badGateway = Object.assign(new Error('Client request error'), { isBoom: true, output: { statusCode: 502 } })
-      postStatementPublisher.mockRejectedValueOnce(badGateway)
+    test('does not download when the request log fails', async () => {
+      postStatementPublisher.mockRejectedValueOnce(new Error('Client request error'))
 
-      const { res, $ } = await getPage(`/download-statements/download/${FILENAME}`)
+      const { res } = await getPage(`/download-statements/download/${FILENAME}`)
 
       expect(res.statusCode).toBe(500)
-      expect($('h1').length).toBe(1)
       expect(downloadStatement).not.toHaveBeenCalled()
     })
 

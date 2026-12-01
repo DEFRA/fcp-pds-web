@@ -50,7 +50,7 @@ const STATEMENT_VIEWS = {
   STATUS_REPORT: 'statements/status-report',
   STATUS_REPORT_RESULTS: 'statements/status-report-results',
   STATUS_REPORT_DOWNLOAD: 'statements/status-report-download',
-  STATUS_REPORT_UNAVAILABLE: 'statements/status-report-unavailable'
+  PAYMENT_REPORT_UNAVAILABLE: 'payment-report-unavailable'
 }
 
 const SITEMAP_VIEWS = {

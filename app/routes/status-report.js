@@ -20,8 +20,6 @@ const getRequiredFileName = (request) => {
   return fullPath
 }
 
-const getContentType = filename => Path.extname(filename).toLowerCase() === '.pdf' ? 'application/pdf' : 'text/csv'
-
 module.exports = [
   {
     method: GET,
@@ -75,13 +73,19 @@ module.exports = [
 
         try {
           const response = await getStatusReport(fullPath)
+
+          if (!response) {
+            return h.view(STATEMENT_VIEWS.PAYMENT_REPORT_UNAVAILABLE)
+          }
+
           return h.response(response.readableStreamBody)
-            .type(getContentType(filename))
+            .type('text/csv')
+            .header('Connection', 'keep-alive')
             .header('Cache-Control', 'no-cache')
-            .header('Content-Disposition', `attachment; filename="${filename}"`)
+            .header('Content-Disposition', `attachment;filename=${filename}`)
         } catch (error) {
-          console.error('Error downloading status report:', error)
-          return h.view(STATEMENT_VIEWS.STATUS_REPORT_UNAVAILABLE)
+          console.error('Error handling stream response:', error)
+          return h.view(STATEMENT_VIEWS.PAYMENT_REPORT_UNAVAILABLE)
         }
       }
     }

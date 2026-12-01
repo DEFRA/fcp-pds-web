@@ -191,7 +191,7 @@ describe('Status Report Routes', () => {
 
       expect(res.statusCode).toBe(200)
       const $ = loadPayload(res.payload)
-      expect($('h1').text()).toContain('Preparing your report')
+      expect($('h2').text()).toContain('Preparing your report')
       expect($('#preparing-message').text()).toContain('The report is being prepared and will begin downloading to your device')
       expect($('#preparing-message').text()).toContain('larger files may take longer')
     })
@@ -260,22 +260,9 @@ describe('Status Report Routes', () => {
       expect(res.statusCode).toBe(200)
       expect(getStatusReport).toHaveBeenCalledWith('reports/test-file.csv')
       expect(res.headers['content-type']).toContain('text/csv')
-      expect(res.headers['content-disposition']).toBe('attachment; filename="test-file.csv"')
+      expect(res.headers['content-disposition']).toBe('attachment;filename=test-file.csv')
+      expect(res.headers['cache-control']).toBe('no-cache')
       expect(res.payload).toBe('csv content')
-    })
-
-    test('streams PDF guidance with a PDF content type', async () => {
-      getStatusReport.mockResolvedValue({ readableStreamBody: Readable.from(['pdf content'], { objectMode: false }) })
-
-      const res = await server.inject({
-        method: 'GET',
-        url: `${REPORT_LIST.STATUS_DOWNLOAD}?file-name=${encodeURIComponent('reports/guidance.pdf')}`,
-        auth: getAuth([statementViewer])
-      })
-
-      expect(res.statusCode).toBe(200)
-      expect(res.headers['content-type']).toContain('application/pdf')
-      expect(res.headers['content-disposition']).toBe('attachment; filename="guidance.pdf"')
     })
 
     test('renders unavailable page when the report cannot be retrieved', async () => {
@@ -290,7 +277,21 @@ describe('Status Report Routes', () => {
 
       expect(res.statusCode).toBe(200)
       const $ = loadPayload(res.payload)
-      expect($('h1').text()).toContain('Statement status report unavailable')
+      expect($('h1').text()).toContain('Payment report unavailable')
+    })
+
+    test('renders unavailable page when no report is returned', async () => {
+      getStatusReport.mockResolvedValue(null)
+
+      const res = await server.inject({
+        method: 'GET',
+        url: `${REPORT_LIST.STATUS_DOWNLOAD}?file-name=missing.csv`,
+        auth: getAuth([statementViewer])
+      })
+
+      expect(res.statusCode).toBe(200)
+      const $ = loadPayload(res.payload)
+      expect($('h1').text()).toContain('Payment report unavailable')
     })
 
     test('returns 400 if file-name not provided', async () => {

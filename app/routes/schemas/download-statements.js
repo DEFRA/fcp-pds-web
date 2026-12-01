@@ -1,80 +1,97 @@
 const Joi = require('joi')
-const { MIN_FRN, MAX_FRN, MIN_MARKETING_YEAR, MAX_MARKETING_YEAR, MAX_STATEMENTS_PER_PAGE } = require('../../constants/min-max-values')
-const {
-  INVALID_FRN_ERROR,
-  INVALID_MARKETING_YEAR_ERROR,
-  INVALID_STATEMENT_FILENAME_ERROR,
-  INVALID_STATEMENT_TIMESTAMP_ERROR,
-  NO_STATEMENT_SEARCH_CRITERIA_ERROR,
-  STATEMENT_SEARCH_COMBINED_CRITERIA_ERROR
-} = require('../../constants/validation-errors')
-
-const STATEMENT_FILENAME_PATTERN = /^FFC_(PaymentDelinkedStatement|PaymentSfi23QuarterlyStatement)_[A-Z]+_\d{4}_\d{10}_\d{16}\.pdf$/i
-const DATE_PATTERN = /^(0[1-9]|[12]\d|3[01])-(0[1-9]|1[0-2])-\d{4}$/
-const DATE_TIME_PATTERN = /^(0[1-9]|[12]\d|3[01])-(0[1-9]|1[0-2])-\d{4}\s([01]\d|2[0-3]):[0-5]\d$/
-const SIXTEEN_DIGIT_TIMESTAMP_PATTERN = /^\d{16}$/
-
-const withMessage = (message) => (errors) => {
-  errors.forEach(err => {
-    err.message = message
-  })
-  return errors
-}
-
-const isProvided = value => value !== undefined && value !== null && String(value).trim() !== ''
+const minFRN = 1000000000
+const maxFRN = 9999999999
+const minYear = 2020
+const maxYear = 2099
+const limitStart = 1
+const limitEnd = 10000
 
 module.exports = Joi.object({
   filename: Joi.string()
     .optional()
     .allow('', null)
-    .pattern(STATEMENT_FILENAME_PATTERN)
-    .error(withMessage(INVALID_STATEMENT_FILENAME_ERROR)),
+    .pattern(/^FFC_(PaymentDelinkedStatement|PaymentSfi23QuarterlyStatement)_[A-Z]+_\d{4}_\d{10}_\d{16}\.pdf$/i)
+    .error(errors => {
+      errors.forEach(err => {
+        err.message = 'Filename must match format either: FFC_PaymentDelinkedStatement_ or FFC_PaymentSfi23QuarterlyStatement_ Then: [Scheme]_[Year]_[FRN]_[Timestamp].pdf'
+      })
+      return errors
+    }),
   schemeId: Joi.number()
     .integer()
     .optional()
     .allow('', null),
   marketingYear: Joi.number()
     .integer()
-    .min(MIN_MARKETING_YEAR)
-    .max(MAX_MARKETING_YEAR)
+    .min(minYear)
+    .max(maxYear)
     .optional()
     .allow('', null)
-    .error(withMessage(INVALID_MARKETING_YEAR_ERROR)),
+    .messages({
+      'number.base': 'Marketing year must be a number',
+      'number.integer': 'Marketing year must be an integer',
+      'number.min': `Marketing year must be greater than or equal to ${minYear}`,
+      'number.max': `Marketing year must be less than or equal to ${maxYear}`
+    }),
   frn: Joi.number()
     .integer()
-    .min(MIN_FRN)
-    .max(MAX_FRN)
+    .min(minFRN)
+    .max(maxFRN)
     .optional()
     .allow('', null)
-    .error(withMessage(INVALID_FRN_ERROR)),
+    .messages({
+      'number.base': 'FRN must be a number',
+      'number.integer': 'FRN must be an integer',
+      'number.min': `FRN must be greater than or equal to ${minFRN}`,
+      'number.max': `FRN must be less than or equal to ${maxFRN}`
+    }),
   timestamp: Joi.alternatives().try(
-    Joi.string().pattern(DATE_PATTERN),
-    Joi.string().pattern(DATE_TIME_PATTERN),
-    Joi.string().pattern(SIXTEEN_DIGIT_TIMESTAMP_PATTERN)
+    // Format 1: DD-MM-YYYY (e.g., 25-12-2026)
+    Joi.string().pattern(/^(0[1-9]|[12]\d|3[01])-(0[1-9]|1[0-2])-\d{4}$/),
+    // Format 2: DD-MM-YYYY HH:MM (e.g., 25-12-2026 14:30)
+    Joi.string().pattern(/^(0[1-9]|[12]\d|3[01])-(0[1-9]|1[0-2])-\d{4}\s([01]\d|2[0-3]):[0-5]\d$/),
+    // Format 3: 16 digit timestamp (e.g., 2026122514300000)
+    Joi.string().pattern(/^\d{16}$/)
   )
     .optional()
     .allow('', null)
-    .error(withMessage(INVALID_STATEMENT_TIMESTAMP_ERROR)),
-  page: Joi.number()
+    .error(errors => {
+      errors.forEach(err => {
+        err.message = 'Timestamp must be in the format DD-MM-YYYY, DD-MM-YYYY HH:MM or a 16 digit timestamp (e.g., 2026122514300000)'
+      })
+      return errors
+    }),
+  limit: Joi.number()
     .integer()
-    .min(1)
+    .min(limitStart)
+    .max(limitEnd)
     .optional(),
-  perPage: Joi.number()
-    .integer()
-    .min(1)
-    .max(MAX_STATEMENTS_PER_PAGE)
+  continuationToken: Joi.string()
     .optional()
+    .allow(null),
+  pageNumber: Joi.number()
+    .integer()
+    .min(0)
+    .optional()
+    .allow(null)
 }).custom((value, helpers) => {
-  const hasFilename = isProvided(value.filename)
-  const hasOtherCriteria = [value.schemeId, value.marketingYear, value.frn, value.timestamp]
-    .some(criterion => isProvided(criterion) && criterion !== 0)
+  // Determine presence of numeric fields treating 0 as NOT provided
+  const numberPresent = v => v !== undefined && v !== '' && v !== null && Number(v) !== 0
+
+  const hasFilename = value.filename && String(value.filename).trim() !== ''
+  const hasOtherCriteria = (
+    numberPresent(value.schemeId) ||
+    numberPresent(value.marketingYear) ||
+    numberPresent(value.frn) ||
+    (value.timestamp && String(value.timestamp).trim() !== '')
+  )
 
   if (!hasFilename && !hasOtherCriteria) {
-    return helpers.message(NO_STATEMENT_SEARCH_CRITERIA_ERROR)
+    return helpers.message('At least one search criterion must be provided')
   }
 
   if (hasFilename && hasOtherCriteria) {
-    return helpers.message(STATEMENT_SEARCH_COMBINED_CRITERIA_ERROR)
+    return helpers.message('Please search using either the full filename OR individual criteria, not both')
   }
 
   return value

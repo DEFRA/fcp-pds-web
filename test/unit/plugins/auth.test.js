@@ -1,6 +1,13 @@
+jest.mock('../../../app/auth', () => ({
+  refresh: jest.fn().mockResolvedValue(undefined),
+  getAuthenticationUrl: jest.fn(),
+  authenticate: jest.fn(),
+  logout: jest.fn()
+}))
+
+const Hapi = require('@hapi/hapi')
 const authPlugin = require('../../../app/plugins/auth')
 const { validateSession } = require('../../../app/plugins/auth')
-const { createServer } = require('../../../app/server')
 
 describe('auth plugin', () => {
   describe('plugin structure', () => {
@@ -15,7 +22,8 @@ describe('auth plugin', () => {
     let server
 
     beforeEach(async () => {
-      server = await createServer()
+      server = Hapi.server()
+      await server.register(authPlugin)
     })
 
     afterEach(async () => {
@@ -23,7 +31,6 @@ describe('auth plugin', () => {
     })
 
     test('auth plugin registers successfully', () => {
-      // If we get here without error, plugin is registered
       expect(server).toBeDefined()
       expect(server.auth).toBeDefined()
     })
@@ -44,7 +51,7 @@ describe('auth plugin', () => {
         method: 'GET',
         url: '/protected-test',
         auth: {
-          strategy: 'cookieAuth',
+          strategy: 'session-auth',
           credentials: {
             account: { homeAccountId: 'test-id', name: 'Test User' },
             scope: ['admin']
@@ -152,7 +159,6 @@ describe('auth plugin', () => {
     })
 
     test('logs error handling in cookie configuration', () => {
-      // Verify cookie settings are as expected
       const config = require('../../../app/config')
       expect(config.authConfig).toBeDefined()
       expect(config.authConfig.cookie).toBeDefined()

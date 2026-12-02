@@ -1,10 +1,11 @@
 const { DEFAULT_PAGE, DEFAULT_PER_PAGE, DEFAULT_PAGES_BEFORE_ABBREVIATING } = require('../constants/default-pagination-values')
 
-const buildExtraQuery = extraParams =>
-  Object.entries(extraParams)
+const buildExtraQuery = extraParams => {
+  return Object.entries(extraParams)
     .filter(([, value]) => value !== undefined && value !== null && value !== '')
     .map(([key, value]) => `&${key}=${encodeURIComponent(value)}`)
     .join('')
+}
 
 const createPageItem = (pageNumber, hrefFor, current = false) => ({
   number: pageNumber,
@@ -12,15 +13,16 @@ const createPageItem = (pageNumber, hrefFor, current = false) => ({
   current
 })
 
-const buildAllPages = (totalPages, page, hrefFor) =>
-  Array.from({ length: totalPages }, (_, index) => {
+const buildAllPages = (totalPages, page, hrefFor) => {
+  return Array.from({ length: totalPages }, (_, index) => {
     const pageNumber = index + 1
 
     return createPageItem(pageNumber, hrefFor, pageNumber === page)
   })
+}
 
-const buildStartPages = (page, totalPages, hrefFor) =>
-  Array.from(
+const buildStartPages = (page, totalPages, hrefFor) => {
+  return Array.from(
     { length: Math.min(page + 1, totalPages - 1) - 1 },
     (_, index) => {
       const pageNumber = index + 2
@@ -28,6 +30,7 @@ const buildStartPages = (page, totalPages, hrefFor) =>
       return createPageItem(pageNumber, hrefFor, pageNumber === page)
     }
   )
+}
 
 const buildMiddlePages = (page, totalPages, hrefFor) => [
   { ellipsis: true },

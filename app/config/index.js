@@ -1,6 +1,7 @@
 const convict = require('convict')
 const convictFormatWithValidator = require('convict-format-with-validator')
 const authConfig = require('./auth')
+const messageConfig = require('./message')
 const storageConfig = require('./storage')
 
 convict.addFormats(convictFormatWithValidator)
@@ -146,5 +147,13 @@ module.exports = {
     clearInvalid: false,
     strictHeader: true
   },
-  batchGeneratorEnabled: process.env.BATCH_GENERATOR_ENABLED || true
+  batchGeneratorEnabled: process.env.BATCH_GENERATOR_ENABLED || true,
+  debtSubscription: messageConfig.debtSubscription,
+  manualLedgerSubscription: messageConfig.manualLedgerSubscription,
+  retentionSubscription: messageConfig.retentionSubscription,
+  qcTopic: messageConfig.qcTopic,
+  debtResponseTopic: messageConfig.debtResponseTopic,
+  eventsTopic: messageConfig.eventsTopic,
+  publishPollingInterval: 10000, // 10 seconds
+  cookiePassword: process.env.COOKIE_PASSWORD
 }

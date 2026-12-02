@@ -7,7 +7,8 @@ jest.mock('@hapi/boom', () => ({
 }))
 
 jest.mock('ffc-pay-schemes', () => ({
-  getSchemeNameFromSchemeId: jest.fn()
+  getSchemeNameFromSchemeId: jest.fn(),
+  getSchemeNames: jest.fn().mockReturnValue({})
 }))
 
 jest.mock('../../../app/alerts/get-alert-recipient-view-data', () => ({

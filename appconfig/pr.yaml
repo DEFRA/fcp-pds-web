@@ -19,3 +19,13 @@ container:
   payAzureStorageAccountName: snd2ffcpayst2001
   docAzureStorageAccountName: snd2ffcdocst2001
   azureAppRegistrationRedirectUrl: authenticate
+  messageQueueHost: SNDFFCINFSB2001.servicebus.windows.net
+  debtTopicAddress: queue:ffc-pay-debt-data
+  debtSubscriptionAddress: ffc-pay-request-editor
+  manualLedgerTopicAddress: queue:ffc-pay-manual-check-data
+  manualLedgerSubscriptionAddress: ffc-pay-request-editor
+  retentionTopicAddress: queue:fcp-pds-data-retention
+  retentionSubscriptionAddress: ffc-pay-request-editor
+  qcTopicAddress: queue:ffc-pay-quality-check
+  eventsTopicAddress: queue:ffc-pay-events
+  debtResponseTopicAddress: queue:ffc-pay-debt-data-response

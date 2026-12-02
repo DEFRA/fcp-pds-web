@@ -18,6 +18,7 @@ beforeEach(async () => {
   auth = { strategy: 'session-auth', credentials: { scope: [resetViewer] } }
   jest.clearAllMocks()
   server = await createServer()
+  await server.initialize()
 })
 
 afterEach(async () => {

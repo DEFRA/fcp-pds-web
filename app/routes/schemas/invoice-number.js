@@ -1,12 +1,12 @@
 const Joi = require('joi')
-const blankMessage = 'Enter an invoice number'
+const { INVALID_INVOICE_NUMBER_ERROR } = require('../../constants/validation-errors')
 
 module.exports = Joi.object({
   invoiceNumber: Joi.string()
     .trim()
     .required()
     .messages({
-      'string.empty': blankMessage,
-      'any.required': blankMessage
+      'string.empty': INVALID_INVOICE_NUMBER_ERROR,
+      'any.required': INVALID_INVOICE_NUMBER_ERROR
     })
 })

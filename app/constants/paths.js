@@ -48,6 +48,23 @@ const PRIVACY_PATHS = {
   PRIVACY: '/privacy'
 }
 
+const REQUEST_EDITOR_PATHS = {
+  CAPTURE: '/request-editor/capture',
+  CAPTURE_DEBT: '/request-editor/capture-debt',
+  CAPTURE_DEBT_CONFIRM: '/request-editor/capture-debt-confirm',
+  CAPTURE_DELETE: '/request-editor/capture/delete',
+  CAPTURE_DELETE_CONFIRM: '/request-editor/capture-delete-confirm',
+  CAPTURE_EXTRACT: '/request-editor/capture/extract',
+  ENRICH: '/request-editor/enrich',
+  ENRICH_REQUEST: '/request-editor/enrich-request',
+  ENRICH_REQUEST_CONFIRM: '/request-editor/enrich-request-confirm',
+  MANUAL_LEDGER: '/request-editor/manual-ledger',
+  MANUAL_LEDGER_CHECK: '/request-editor/manual-ledger-check',
+  MANUAL_LEDGER_CHECK_CALCULATE: '/request-editor/manual-ledger-check/calculate',
+  MANUAL_LEDGER_REVIEW: '/request-editor/manual-ledger-review',
+  QUALITY_CHECK: '/request-editor/quality-check'
+}
+
 const SEQUENCE_PATHS = {
   EDIT_SEQUENCE: '/edit-sequence',
   EDIT_SEQUENCE_CONFIRM: '/edit-sequence/confirm',
@@ -73,6 +90,7 @@ module.exports = {
   HOME_PATHS,
   METRICS_PATHS,
   PRIVACY_PATHS,
+  REQUEST_EDITOR_PATHS,
   SEQUENCE_PATHS,
   SITEMAP_PATHS,
   STATIC_PATHS

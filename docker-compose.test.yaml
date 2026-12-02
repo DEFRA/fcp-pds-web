@@ -29,6 +29,19 @@ services:
       AZUREID_TENANT_ID: C3PO-R2D2
       REDIRECT_URL: http://thesearenotthedroidsyouarelookingfor
       BATCH_GENERATOR_ENABLED: "true"
+      MESSAGE_QUEUE_HOST: ffc-pay-request-editor-servicebus-emulator
+      MESSAGE_QUEUE_USER: RootManageSharedAccessKey
+      MESSAGE_QUEUE_PASSWORD: SAS_KEY_VALUE
+      DEBT_TOPIC_ADDRESS: ffc-pay-debt-data-test
+      DEBT_SUBSCRIPTION_ADDRESS: ffc-pay-request-editor
+      MANUAL_LEDGER_TOPIC_ADDRESS: ffc-pay-manual-check-data-test
+      MANUAL_LEDGER_SUBSCRIPTION_ADDRESS: ffc-pay-request-editor
+      RETENTION_TOPIC_ADDRESS: fcp-pds-data-retention
+      RETENTION_SUBSCRIPTION_ADDRESS: ffc-pay-request-editor
+      DEBT_RESPONSE_TOPIC_ADDRESS: ffc-pay-debt-data-response-test
+      QC_TOPIC_ADDRESS: ffc-pay-quality-check-test
+      EVENTS_TOPIC_ADDRESS: ffc-pay-events-test
+      PROCESSING_ACTIVE: true
 
   fcp-pds-web-postgres:
     volumes:

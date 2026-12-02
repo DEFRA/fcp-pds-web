@@ -1,6 +1,6 @@
 const schema = require('../../../../app/routes/schemas/user-schema')
 
-describe('update-contact-schema validation', () => {
+describe('user-schema validation', () => {
   const baseValidEdit = {
     emailAddress: 'test@example.com',
     contactId: 123,
@@ -26,10 +26,10 @@ describe('update-contact-schema validation', () => {
 
   describe('emailAddress validation', () => {
     test.each([
-      [{ contactId: 1, action: 'edit', 1: 'EMAIL' }, 'Email address is required'],
-      [{ emailAddress: 12345, contactId: 1, action: 'edit', 1: 'EMAIL' }, 'Email address must be a string'],
-      [{ emailAddress: 'not-an-email', contactId: 1, action: 'edit', 1: 'EMAIL' }, 'Email address must be a valid email'],
-      [{ emailAddress: '', contactId: 1, action: 'edit', 1: 'EMAIL' }, 'Email address is required']
+      [{ contactId: 1, action: 'edit', 1: 'EMAIL' }, 'Enter a valid email address'],
+      [{ emailAddress: 12345, contactId: 1, action: 'edit', 1: 'EMAIL' }, 'Enter a valid email address'],
+      [{ emailAddress: 'not-an-email', contactId: 1, action: 'edit', 1: 'EMAIL' }, 'Enter a valid email address'],
+      [{ emailAddress: '', contactId: 1, action: 'edit', 1: 'EMAIL' }, 'Enter a valid email address']
     ])('invalid emailAddress %# produces expected error', (payload, expectedMessage) => {
       const { error } = schema.validate(payload)
       expect(error).toBeDefined()
@@ -43,7 +43,7 @@ describe('update-contact-schema validation', () => {
       const { error } = schema.validate(payload)
       expect(error).toBeDefined()
       expect(error.details[0].message).toBe(
-        'An issue occurred linking this update to an existing record. Please inform the Payments & Documents Services team.'
+        'An issue occurred linking this update to an existing record. Please inform the Payment & Document Services team'
       )
     })
 
@@ -59,14 +59,14 @@ describe('update-contact-schema validation', () => {
     const payload = { emailAddress: 'test@example.com', contactId: 1, 1: 'EMAIL' }
     const { error } = schema.validate(payload)
     expect(error).toBeDefined()
-    expect(error.details[0].message).toBe('Action is required')
+    expect(error.details[0].message).toBe('Enter a valid action')
   })
 
   test('invalid action produces expected error', () => {
     const payload = { emailAddress: 'test@example.com', contactId: 1, action: 'remove', 1: 'EMAIL' }
     const { error } = schema.validate(payload)
     expect(error).toBeDefined()
-    expect(error.details[0].message).toBe('Action must be edit or create')
+    expect(error.details[0].message).toBe('Enter a valid action')
   })
 
   test('requires at least one alert type to be selected', () => {

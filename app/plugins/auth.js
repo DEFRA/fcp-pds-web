@@ -5,20 +5,10 @@ const auth = require('../auth')
 const SESSION_AUTH = 'session-auth'
 
 const validateSession = async (request, session) => {
-  console.log('validateSession called', {
-    path: request?.path,
-    hasSession: Boolean(session),
-    hasAccount: Boolean(session?.account),
-    hasScope: Boolean(session?.scope),
-    roleCount: session?.scope?.length ?? 0
-  })
-
   if (session?.account) {
-    console.log('validateSession valid')
     return { valid: true, credentials: session }
   }
 
-  console.log('validateSession invalid')
   return { valid: false }
 }
 

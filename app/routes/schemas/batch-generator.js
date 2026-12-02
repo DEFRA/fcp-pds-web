@@ -1,14 +1,11 @@
 const Joi = require('joi')
 const { getSchemeIds } = require('ffc-pay-schemes')
 const { getBatchSchemes } = require('../../helpers/get-batch-schemes')
+const { NO_SCHEME_SELECTED_ERROR, SCHEME_NOT_SUPPORTED_ERROR, SEQUENCE_BETWEEN_STUB_ERROR, NO_SEQUENCE_PROVIDED_ERROR, SEQUENCE_NOT_NUMERIC_ERROR, INVALID_NUMBER_OF_PR_ERROR, NUMBER_OF_PR_NOT_NUMERIC_ERROR, INVALID_VALUE_ERROR, VALUE_NOT_NUMERIC_ERROR, INVALID_PRN_ERROR, PRN_NOT_NUMERIC_ERROR, INVALID_INVOICE_NUMBER_ERROR, INVOICE_NUMBER_NOT_NUMERIC_ERROR, FRN_BETWEEN_STUB_ERROR, INVALID_FRN_ERROR, MARKETING_YEAR_BETWEEN_ERROR, INVALID_MARKETING_YEAR_ERROR, INVALID_CHECKSUM_RADIO_ERROR, INVALID_CONTROL_RADIO_ERROR } = require('../../constants/validation-errors')
+const { MAX_SEQUENCE_NUMBER_CS, MAX_SEQUENCE_NUMBER, MIN_YEAR, MAX_YEAR, MIN_FRN } = require('../../constants/min-max-values')
 
 const { CS } = getSchemeIds()
 const validSchemeIds = getBatchSchemes().map((scheme) => String(scheme.schemeId))
-
-const maxSequenceFiveDigit = 99999
-const maxSequenceFourDigit = 9999
-const minYear = 1993
-const maxYear = 2099
 
 const numericField = (requiredMessage, formatMessage) =>
   Joi.string()
@@ -25,9 +22,9 @@ module.exports = Joi.object({
     .required()
     .valid(...validSchemeIds)
     .messages({
-      'string.empty': 'Select a scheme',
-      'any.required': 'Select a scheme',
-      'any.only': 'Select a valid scheme'
+      'string.empty': NO_SCHEME_SELECTED_ERROR,
+      'any.required': NO_SCHEME_SELECTED_ERROR,
+      'any.only': SCHEME_NOT_SUPPORTED_ERROR
     }),
 
   sequence: Joi.string()
@@ -37,33 +34,33 @@ module.exports = Joi.object({
       const payload = helpers.state.ancestors[0]
       const sequence = Number(value)
       const schemeId = Number(payload.schemeId)
-      const maxSequence = schemeId === CS ? maxSequenceFiveDigit : maxSequenceFourDigit
+      const maxSequence = schemeId === CS ? MAX_SEQUENCE_NUMBER_CS : MAX_SEQUENCE_NUMBER
 
       if (!Number.isInteger(sequence) || sequence < 1 || sequence > maxSequence) {
-        return helpers.message(`Sequence must be between 1 and ${maxSequence}`)
+        return helpers.message(`${SEQUENCE_BETWEEN_STUB_ERROR} ${maxSequence}`)
       }
 
       return value
     })
     .messages({
-      'string.empty': 'Enter a sequence number',
-      'any.required': 'Enter a sequence number',
-      'string.pattern.base': 'Sequence number must contain numbers only'
+      'string.empty': NO_SEQUENCE_PROVIDED_ERROR,
+      'any.required': NO_SEQUENCE_PROVIDED_ERROR,
+      'string.pattern.base': SEQUENCE_NOT_NUMERIC_ERROR
     }),
 
   numberOfPR: numericField(
-    'Enter the number of payment requests',
-    'Number of payment requests must contain numbers only'
+    INVALID_NUMBER_OF_PR_ERROR,
+    NUMBER_OF_PR_NOT_NUMERIC_ERROR
   ),
 
   value: numericField(
-    'Enter the value of the payment requests in pence',
-    'Value must contain numbers only'
+    INVALID_VALUE_ERROR,
+    VALUE_NOT_NUMERIC_ERROR
   ),
 
   prn: numericField(
-    'Enter a payment request number',
-    'Payment request number must contain numbers only'
+    INVALID_PRN_ERROR,
+    PRN_NOT_NUMERIC_ERROR
   ),
 
   invoiceNumber: Joi.string()
@@ -77,9 +74,9 @@ module.exports = Joi.object({
       return value
     })
     .messages({
-      'string.empty': 'Enter the first invoice number',
-      'any.required': 'Enter the first invoice number',
-      'string.pattern.base': 'First invoice number must contain numbers only'
+      'string.empty': INVALID_INVOICE_NUMBER_ERROR,
+      'any.required': INVALID_INVOICE_NUMBER_ERROR,
+      'string.pattern.base': INVOICE_NUMBER_NOT_NUMERIC_ERROR
     }),
 
   frn: Joi.string()
@@ -91,19 +88,19 @@ module.exports = Joi.object({
       const frn = Number(value)
       const maxFrn = 10000000000 - Number(payload.numberOfPR || 0)
 
-      if (frn < 1000000000 || frn > maxFrn) {
+      if (frn < MIN_FRN || frn > maxFrn) {
         return helpers.message(
-          `FRN must be between 1000000000 and ${maxFrn}`
+          `${FRN_BETWEEN_STUB_ERROR} ${maxFrn}`
         )
       }
 
       return value
     })
     .messages({
-      'string.empty': 'Enter the first FRN',
-      'any.required': 'Enter the first FRN',
-      'string.pattern.base': 'First FRN must contain numbers only',
-      'string.length': 'FRN must be 10 digits'
+      'string.empty': INVALID_FRN_ERROR,
+      'any.required': INVALID_FRN_ERROR,
+      'string.pattern.base': INVALID_FRN_ERROR,
+      'string.length': INVALID_FRN_ERROR
     }),
 
   marketingYear: Joi.string()
@@ -111,15 +108,15 @@ module.exports = Joi.object({
     .required()
     .custom((value, helpers) => {
       const year = Number(value)
-      if (!Number.isInteger(year) || year < minYear || year > maxYear) {
-        return helpers.message(`Marketing year must be between ${minYear} and ${maxYear}`)
+      if (!Number.isInteger(year) || year < MIN_YEAR || year > MAX_YEAR) {
+        return helpers.message(MARKETING_YEAR_BETWEEN_ERROR)
       }
       return value
     })
     .messages({
-      'string.empty': 'Enter a marketing year',
-      'any.required': 'Enter a marketing year',
-      'string.pattern.base': 'Marketing year must contain 4 numbers only'
+      'string.empty': INVALID_MARKETING_YEAR_ERROR,
+      'any.required': INVALID_MARKETING_YEAR_ERROR,
+      'string.pattern.base': INVALID_MARKETING_YEAR_ERROR
     }),
 
   createChecksum: Joi.boolean()
@@ -127,8 +124,8 @@ module.exports = Joi.object({
     .falsy('false')
     .required()
     .messages({
-      'boolean.base': 'Select whether to create a checksum file',
-      'any.required': 'Select whether to create a checksum file'
+      'boolean.base': INVALID_CHECKSUM_RADIO_ERROR,
+      'any.required': INVALID_CHECKSUM_RADIO_ERROR
     }),
 
   createControl: Joi.boolean()
@@ -136,7 +133,7 @@ module.exports = Joi.object({
     .falsy('false')
     .required()
     .messages({
-      'boolean.base': 'Select whether to create a control file',
-      'any.required': 'Select whether to create a control file'
+      'boolean.base': INVALID_CONTROL_RADIO_ERROR,
+      'any.required': INVALID_CONTROL_RADIO_ERROR
     })
 })

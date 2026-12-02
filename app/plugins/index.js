@@ -1,12 +1,13 @@
-const logging = require('./logging')
-const inert = require('./inert')
 const auth = require('./auth')
-const error = require('./error')
-const vision = require('./vision')
-const viewContext = require('./view-context')
-const router = require('./router')
 const cookies = require('./cookies')
 const crumb = require('./crumb')
+const error = require('./error')
+const inert = require('./inert')
+const logging = require('./logging')
+const router = require('./router')
+const sessionCache = require('./session-cache')
+const viewContext = require('./view-context')
+const vision = require('./vision')
 
 async function registerPlugins (server) {
   const plugins = [
@@ -18,7 +19,8 @@ async function registerPlugins (server) {
     viewContext,
     router,
     cookies,
-    crumb
+    crumb,
+    sessionCache
   ]
 
   await server.register(plugins)

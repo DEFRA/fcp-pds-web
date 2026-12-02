@@ -38,6 +38,20 @@ const PRIVACY_VIEWS = {
   PRIVACY: 'privacy'
 }
 
+const REQUEST_EDITOR_VIEWS = {
+  CAPTURE: 'request-editor/capture',
+  CAPTURE_DELETE_CONFIRM: 'request-editor/capture-delete-confirm',
+  CAPTURE_DEBT: 'request-editor/capture-debt',
+  CAPTURE_DEBT_CONFIRM: 'request-editor/capture-debt-confirm',
+  ENRICH: 'request-editor/enrich',
+  ENRICH_REQUEST: 'request-editor/enrich-request',
+  ENRICH_REQUEST_CONFIRM: 'request-editor/enrich-request-confirm',
+  MANUAL_LEDGER: 'request-editor/manual-ledger',
+  MANUAL_LEDGER_CHECK: 'request-editor/manual-ledger-check',
+  MANUAL_LEDGER_REVIEW: 'request-editor/manual-ledger-review',
+  QUALITY_CHECK: 'request-editor/quality-check'
+}
+
 const SEQUENCE_VIEWS = {
   CONFIRM_SEQUENCE_CHANGE: 'sequence/confirm-sequence-change',
   EDIT_SEQUENCE: 'sequence/edit-sequence',
@@ -57,6 +71,7 @@ module.exports = {
   HOME_VIEWS,
   METRICS_VIEWS,
   PRIVACY_VIEWS,
+  REQUEST_EDITOR_VIEWS,
   SEQUENCE_VIEWS,
   SITEMAP_VIEWS
 }

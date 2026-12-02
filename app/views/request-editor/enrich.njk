@@ -1,0 +1,241 @@
+{% extends '_layout.njk' %}
+
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "macros/search-input.njk" import searchInput %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+
+{% set pageTitle = "Requests awaiting debt data" %}
+
+{% set hasMultiplePages = totalPages and totalPages > 1 %}
+
+{% block pageTitle %}
+  {% if hasMultiplePages %}
+    Page {{ page }} - {{ pageTitle }} - {{ serviceName }}
+  {% else %}
+    {{ pageTitle }} - {{ serviceName }}
+  {% endif %}
+{% endblock %}
+
+{% block beforeContent %}
+  {{
+    govukBreadcrumbs({
+      items: [{
+        text: "Home",
+        href: "/"
+      }, {
+        text: pageTitle
+      }]
+    })
+  }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      {% if debtAdded %}
+        <div
+          class="govuk-notification-banner govuk-notification-banner--success"
+          role="alert"
+          aria-labelledby="govuk-notification-banner-title"
+          data-module="govuk-notification-banner">
+          <div class="govuk-notification-banner__header">
+            <h2
+              class="govuk-notification-banner__title"
+              id="govuk-notification-banner-title">
+              Success
+            </h2>
+          </div>
+          <div class="govuk-notification-banner__content">
+            <h3 class="govuk-notification-banner__heading">
+              Payment request was successfully updated.
+            </h3>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if errors and errors.length %}
+        {% set errorList = [] %}
+
+        {% for errorDetail in errors %}
+          {% set href = "#user-search-frn" %}
+
+          {%
+            set errorList = errorList.concat([{
+              text: errorDetail.message,
+              href: href
+            }])
+          %}
+        {% endfor %}
+
+        {{
+          govukErrorSummary({
+            titleText: "There is a problem",
+            errorList: errorList
+          })
+        }}
+      {% endif %}
+
+      <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+      <p class="govuk-body">
+        Search for an individual customer payment, or view all payments that are
+        on hold and may need to be adjusted.
+      </p>
+      {% if enrichData.length %}
+        <div class="govuk-!-padding-bottom-3">
+          <div class="govuk-!-width-one-third">
+            <form
+              action="/enrich"
+              method="POST">
+              <input
+                type="hidden"
+                name="crumb"
+                value="{{crumb}}"
+              />
+              {{ searchInput(model) }}
+              <div class="govuk-button-group">
+                {{
+                  govukButton({
+                    text: "Search",
+                    classes: "govuk-button govuk-!-margin-top-2"
+                  })
+                }}
+                <a
+                  href="/request-editor/enrich"
+                  class="govuk-link govuk-link--no-visited-state">Reset
+                  table</a>
+              </div>
+            </form>
+          </div>
+
+          <div class="govuk-grid-row">
+            <div class="govuk-grid-column-one-half">
+              <div style="display:flex;align-items:baseline;gap:1rem;">
+                <h2 class="govuk-heading-m">
+                  Requests awaiting reporting data
+                </h2>
+              </div>
+            </div>
+
+            {% if hasMultiplePages %}
+              <div class="govuk-grid-column-one-half govuk-!-padding-top-1">
+                <div
+                  style="display:flex;align-items:baseline;justify-content:flex-end;">
+                  <div
+                    class="govuk-body-s"
+                    aria-label="Records per page"
+                    style="white-space:nowrap;vertical-align:baseline;">
+                    <span>Number of records per page:</span>&nbsp;
+                    {% set perPageOptions = [100, 500, 1000] %}
+                    {% for opt in perPageOptions %}
+                      {% if perPage == opt %}
+                        <strong>{{ opt }}</strong>
+                      {% else %}
+                        <a
+                          href="/request-editor/enrich?perPage={{ opt }}&page=1{{ extraQuery }}"
+                          class="govuk-link">{{ opt }}</a>
+                      {% endif %}
+                      {% if not loop.last %}
+                        &nbsp;|&nbsp;
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+          <p
+            class="govuk-body-m"
+            id="dataset-count">
+            Showing {{ enrichData.length }} of {{ count }} request{{
+              's' if enrichData.length != 1
+            }}
+          </p>
+          {% set tableRows = [] %}
+          {% for data in enrichData %}
+            {% set actionHtml %}
+              <a
+                href="/request-editor/enrich-request?invoiceNumber={{ data.invoiceNumber }}&paymentRequestId={{ data.paymentRequestId }}"
+                class="govuk-link"
+                aria-label="Enrich invoice {{ data.invoiceNumber }} for FRN {{ data.frn }} with agreement {{ data.agreementNumber }}">Enrich</a>
+            {% endset %}
+
+            {%
+              set tableRows = (tableRows.push([
+                { text: data.schemes.name, classes: "govuk-body-s" },
+                { text: data.marketingYear, classes: "govuk-body-s" },
+                { text: data.frn, classes: "govuk-body-s" },
+                { text: data.agreementNumber, classes: "govuk-body-s" },
+                { text: data.valueText, format: "numeric", classes: "govuk-body-s noWrap" },
+                { text: data.daysWaiting, format: "numeric", classes: "govuk-body-s" },
+                { html: actionHtml, classes: "govuk-body-s" }
+              ]), tableRows)
+            %}
+          {% endfor %}
+
+          {{
+            govukTable({
+              head: [
+                { text: "Scheme", classes: "govuk-body-s" },
+                { text: "Scheme Year", classes: "govuk-body-s" },
+                { text: "FRN", classes: "govuk-body-s" },
+                { text: "Agreement number", classes: "govuk-body-s" },
+                { text: "Total amount", format: "numeric", classes: "govuk-body-s" },
+                { text: "Days waiting", format: "numeric", classes: "govuk-body-s" },
+                { text: "Actions", classes: "govuk-body-s" }
+              ],
+              rows: tableRows
+            })
+          }}
+
+          {% if hasMultiplePages %}
+            {% set paginationPrevious = undefined %}
+            {% set paginationNext = undefined %}
+
+            {% if page > 1 %}
+              {%
+                set paginationPrevious = {
+                  href: "?page=" + (page - 1) + "&perPage=" + perPage + extraQuery,
+                  labelText: "Previous page"
+                }
+              %}
+            {% endif %}
+
+            {% if page < totalPages %}
+              {%
+                set paginationNext = {
+                  href: "?page=" + (page + 1) + "&perPage=" + perPage + extraQuery,
+                  labelText: "Next page"
+                }
+              %}
+            {% endif %}
+
+            {{
+              govukPagination({
+                previous: paginationPrevious,
+                next: paginationNext,
+                items: paginationItems
+              })
+            }}
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="govuk-inset-text">
+          {% if frn %}
+            No requests awaiting reporting data were found for the FRN. Check
+            details and try again, or
+            <a
+              href="/enrich"
+              class="govuk-link govuk-link--no-visited-state">reset table</a>
+            to view all reporting data.
+          {% else %}
+            No requests awaiting reporting data were found.
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

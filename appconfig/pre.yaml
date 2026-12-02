@@ -19,6 +19,16 @@ container:
   payAzureStorageAccountName: preffcpayst1001
   docAzureStorageAccountName: preffcdocst1001
   azureAppRegistrationRedirectUrl: authenticate
+  messageQueueHost: PREFFCINFSB1001.servicebus.windows.net
+  debtTopicAddress: ffc-pay-debt-data
+  debtSubscriptionAddress: ffc-pay-request-editor
+  manualLedgerTopicAddress: ffc-pay-manual-check-data
+  manualLedgerSubscriptionAddress: ffc-pay-request-editor
+  retentionTopicAddress: fcp-pds-data-retention
+  retentionSubscriptionAddress: ffc-pay-request-editor
+  qcTopicAddress: ffc-pay-quality-check
+  eventsTopicAddress: ffc-pay-events
+  debtResponseTopicAddress: ffc-pay-debt-data-response
 
 secretProviderClass:
   azure:

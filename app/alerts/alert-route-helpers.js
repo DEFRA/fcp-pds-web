@@ -55,7 +55,7 @@ const KNOWN_VALIDATION_MESSAGES = new Set([
   EMAIL_DOMAIN_NOT_ALLOWED
 ])
 
-const GENERIC_VALIDATION_MESSAGE = 'There was a problem with your submission. Try again.'
+const GENERIC_VALIDATION_MESSAGE = 'There was a problem with your submission. Try again'
 
 const sanitiseValidationError = (value) => {
   if (!value) {

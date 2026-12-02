@@ -267,7 +267,7 @@ describe('metrics routes', () => {
       expect(mockH.view).toHaveBeenCalledWith(
         METRICS_VIEWS.METRICS,
         expect.objectContaining({
-          error: 'Unable to load payment metrics. Please try again later. If this error persists, contact a member of the Payments and Documents team.'
+          error: 'Unable to load payment metrics. Please try again later If this error persists, contact a member of the Payments and Documents team'
         })
       )
     })
@@ -294,7 +294,7 @@ describe('metrics routes', () => {
       expect(mockH.view).toHaveBeenCalledWith(
         METRICS_VIEWS.METRICS,
         expect.objectContaining({
-          error: 'Unable to load document metrics. Please try again later. If this error persists, contact a member of the Payments and Documents team.'
+          error: 'Unable to load document metrics. Please try again later If this error persists, contact a member of the Payments and Documents team'
         })
       )
     })
@@ -326,7 +326,7 @@ describe('metrics routes', () => {
       expect(mockH.view).toHaveBeenCalledWith(
         METRICS_VIEWS.METRICS,
         expect.objectContaining({
-          error: 'Unable to load metrics from both payment and document services. Please try again later or contact the Payments and Documents team.'
+          error: 'Unable to load metrics from both payment and document services. Please try again later or contact the Payments and Documents team'
         })
       )
     })
@@ -353,7 +353,7 @@ describe('metrics routes', () => {
       expect(mockH.view).toHaveBeenCalledWith(
         METRICS_VIEWS.METRICS,
         expect.objectContaining({
-          error: 'Unable to load payment metrics. Connection issue detected. Please try again later. If this error persists, contact a member of the Payments and Documents team.'
+          error: 'Unable to load payment metrics. Connection issue detected. Please try again later If this error persists, contact a member of the Payments and Documents team'
         })
       )
     })
@@ -380,7 +380,7 @@ describe('metrics routes', () => {
       expect(mockH.view).toHaveBeenCalledWith(
         METRICS_VIEWS.METRICS,
         expect.objectContaining({
-          error: 'Unable to load document metrics. Connection issue detected. Please try again later. If this error persists, contact a member of the Payments and Documents team.'
+          error: 'Unable to load document metrics. Connection issue detected. Please try again later If this error persists, contact a member of the Payments and Documents team'
         })
       )
     })
@@ -412,7 +412,7 @@ describe('metrics routes', () => {
       expect(mockH.view).toHaveBeenCalledWith(
         METRICS_VIEWS.METRICS,
         expect.objectContaining({
-          error: 'Unable to load metrics from both payment and document services. Please try again later or contact the Payments and Documents team.'
+          error: 'Unable to load metrics from both payment and document services. Please try again later or contact the Payments and Documents team'
         })
       )
     })
@@ -512,7 +512,7 @@ describe('metrics routes', () => {
       expect(mockH.view).toHaveBeenCalledWith(
         METRICS_VIEWS.METRICS,
         expect.objectContaining({
-          error: 'Unable to load metrics from both payment and document services. Please try again later or contact the Payments and Documents team.'
+          error: 'Unable to load metrics from both payment and document services. Please try again later or contact the Payments and Documents team'
         })
       )
     })
@@ -690,7 +690,7 @@ describe('metrics routes', () => {
       expect(mockH.view).toHaveBeenCalledWith(
         METRICS_VIEWS.METRICS,
         expect.objectContaining({
-          error: 'Unable to load metrics from both payment and document services. Please try again later or contact the Payments and Documents team.'
+          error: 'Unable to load metrics from both payment and document services. Please try again later or contact the Payments and Documents team'
         })
       )
     })
@@ -729,7 +729,7 @@ describe('metrics routes', () => {
       expect(mockH.view).toHaveBeenCalledWith(
         METRICS_VIEWS.METRICS,
         expect.objectContaining({
-          error: 'Unable to load payment metrics. Please try again later. If this error persists, contact a member of the Payments and Documents team.'
+          error: 'Unable to load payment metrics. Please try again later If this error persists, contact a member of the Payments and Documents team'
         })
       )
     })
@@ -762,7 +762,7 @@ describe('metrics routes', () => {
         selectedMonth: null,
         availableYears: mockSchemeYears,
         availableMonths: MONTHS,
-        error: 'Unable to load metrics. Please try again later.'
+        error: 'Unable to load metrics. Please try again later'
       })
     })
 
@@ -777,7 +777,7 @@ describe('metrics routes', () => {
       expect(mockH.view).toHaveBeenCalledWith(
         METRICS_VIEWS.METRICS,
         expect.objectContaining({
-          error: 'Unable to load metrics. Please try again later.'
+          error: 'Unable to load metrics. Please try again later'
         })
       )
     })
@@ -794,7 +794,7 @@ describe('metrics routes', () => {
       expect(mockH.view).toHaveBeenCalledWith(
         METRICS_VIEWS.METRICS,
         expect.objectContaining({
-          error: 'Unable to load metrics. Please try again later.'
+          error: 'Unable to load metrics. Please try again later'
         })
       )
     })
@@ -817,7 +817,7 @@ describe('metrics routes', () => {
       expect(mockH.view).toHaveBeenCalledWith(
         METRICS_VIEWS.METRICS,
         expect.objectContaining({
-          error: 'Unable to load metrics. Please try again later.'
+          error: 'Unable to load metrics. Please try again later'
         })
       )
     })

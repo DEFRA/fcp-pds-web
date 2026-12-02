@@ -44,7 +44,7 @@ const KNOWN_VALIDATION_MESSAGES = new Set([
   'Email address is required',
   'Email address must be a string',
   'Email address must be a valid email',
-  'An issue occurred linking this update to an existing record. Inform the Payments & Documents Services team.',
+  'An issue occurred linking this update to an existing record. Inform the Payments & Documents Services team',
   'Action is required',
   'Action must be a string',
   'Action must be edit or create',

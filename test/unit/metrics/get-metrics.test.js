@@ -252,7 +252,7 @@ describe('get-metrics', () => {
         },
         error: true,
         errorType: 'service',
-        message: 'Unable to load payment metrics. Please try again later.',
+        message: 'Unable to load payment metrics. Please try again later',
         reason: 'Payment API error'
       })
       expect(result.statementsMetrics).toEqual(mockStatementMetrics)
@@ -277,7 +277,7 @@ describe('get-metrics', () => {
         },
         error: true,
         errorType: 'service',
-        message: 'Unable to load statement metrics. Please try again later.',
+        message: 'Unable to load statement metrics. Please try again later',
         reason: 'Statement API error'
       })
       expect(result.criticalError).toBe(false)
@@ -308,7 +308,7 @@ describe('get-metrics', () => {
         },
         error: true,
         errorType: 'service',
-        message: 'Unable to load payment metrics. Please try again later.',
+        message: 'Unable to load payment metrics. Please try again later',
         reason: 'Payment API error'
       })
       expect(result.statementsMetrics).toEqual({
@@ -322,7 +322,7 @@ describe('get-metrics', () => {
         },
         error: true,
         errorType: 'service',
-        message: 'Unable to load statement metrics. Please try again later.',
+        message: 'Unable to load statement metrics. Please try again later',
         reason: 'Statement API error'
       })
       expect(result.criticalError).toBe(true)
@@ -382,7 +382,7 @@ describe('get-metrics', () => {
         },
         error: true,
         errorType: 'service',
-        message: 'Unable to load payment metrics. Please try again later.',
+        message: 'Unable to load payment metrics. Please try again later',
         reason: 'API error'
       }
       queries.payments.getPaymentMetrics.mockResolvedValue(errorPaymentMetrics)
@@ -405,7 +405,7 @@ describe('get-metrics', () => {
         },
         error: true,
         errorType: 'service',
-        message: 'Unable to load statement metrics. Please try again later.',
+        message: 'Unable to load statement metrics. Please try again later',
         reason: 'API error'
       }
       queries.statements.getStatementMetrics.mockResolvedValue(errorStatementMetrics)
@@ -433,7 +433,7 @@ describe('get-metrics', () => {
         },
         error: true,
         errorType: 'service',
-        message: 'Unable to load payment metrics. Please try again later.',
+        message: 'Unable to load payment metrics. Please try again later',
         reason: 'API error'
       }
       const errorStatementMetrics = {
@@ -447,7 +447,7 @@ describe('get-metrics', () => {
         },
         error: true,
         errorType: 'service',
-        message: 'Unable to load statement metrics. Please try again later.',
+        message: 'Unable to load statement metrics. Please try again later',
         reason: 'API error'
       }
       queries.payments.getPaymentMetrics.mockResolvedValue(errorPaymentMetrics)

@@ -43,7 +43,7 @@ describe('update-contact-schema validation', () => {
       const { error } = schema.validate(payload)
       expect(error).toBeDefined()
       expect(error.details[0].message).toBe(
-        'An issue occurred linking this update to an existing record. Please inform the Payments & Documents Services team.'
+        'An issue occurred linking this update to an existing record. Please inform the Payments & Documents Services team'
       )
     })
 

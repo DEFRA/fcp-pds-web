@@ -9,6 +9,9 @@ const seconds = 60
 const minutes = 60
 const hours = 24
 const daysPerYear = 365
+const STATEMENT_DB_TIMEOUT_MS = 2000
+const STATEMENT_DB_FAILURE_THRESHOLD = 3
+const STATEMENT_DB_RESET_TIMEOUT_MS = 10000
 
 const config = convict({
   env: {
@@ -77,6 +80,24 @@ const config = convict({
     format: String,
     default: '',
     env: 'STATEMENT_PUBLISHER_ENDPOINT'
+  },
+  statementDbTimeoutMs: {
+    doc: 'Timeout in milliseconds for statement publisher search requests.',
+    format: 'nat',
+    default: STATEMENT_DB_TIMEOUT_MS,
+    env: 'STMT_DB_TIMEOUT_MS'
+  },
+  statementDbFailureThreshold: {
+    doc: 'Consecutive statement publisher failures before the circuit breaker opens.',
+    format: 'nat',
+    default: STATEMENT_DB_FAILURE_THRESHOLD,
+    env: 'STMT_DB_FAILURES'
+  },
+  statementDbResetTimeoutMs: {
+    doc: 'Time in milliseconds before an open statement publisher circuit breaker is retried.',
+    format: 'nat',
+    default: STATEMENT_DB_RESET_TIMEOUT_MS,
+    env: 'STMT_DB_RESET_MS'
   },
   retentionEndpoint: {
     doc: 'Retention service endpoint',

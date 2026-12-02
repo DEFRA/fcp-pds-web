@@ -17,7 +17,9 @@ const routes = [].concat(
   require('../routes/privacy'),
   require('../routes/sequence'),
   require('../routes/sitemap'),
-  require('../routes/static')
+  require('../routes/statements'),
+  require('../routes/static'),
+  require('../routes/status-report')
 )
 
 if (config.batchGeneratorEnabled) {

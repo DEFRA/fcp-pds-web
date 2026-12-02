@@ -44,7 +44,7 @@ const KNOWN_VALIDATION_MESSAGES = new Set([
   'Email address is required',
   'Email address must be a string',
   'Email address must be a valid email',
-  'An issue occurred linking this update to an existing record. Please inform the Payments & Documents Services team.',
+  'An issue occurred linking this update to an existing record. Inform the Payments & Documents Services team',
   'Action is required',
   'Action must be a string',
   'Action must be edit or create',
@@ -55,7 +55,7 @@ const KNOWN_VALIDATION_MESSAGES = new Set([
   EMAIL_DOMAIN_NOT_ALLOWED
 ])
 
-const GENERIC_VALIDATION_MESSAGE = 'There was a problem with your submission. Please try again.'
+const GENERIC_VALIDATION_MESSAGE = 'There was a problem with your submission. Try again'
 
 const sanitiseValidationError = (value) => {
   if (!value) {

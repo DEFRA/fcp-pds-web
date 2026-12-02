@@ -6,7 +6,7 @@ const config = require('../../../../app/config')
 const { isEmailBlocked } = require('../../../../app/alerts/validation')
 
 const ERROR_MSG =
-  'The email address is not allowed. Please contact the Payment & Document Services team if you believe this is a mistake.'
+  'The email address is not allowed. Contact the Payment & Document Services team if you believe this is a mistake'
 
 describe('isEmailBlocked', () => {
   test('reads the approved domains from config', () => {

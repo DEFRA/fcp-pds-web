@@ -16,7 +16,7 @@ const schema = Joi.object({
     .optional()
     .allow('')
     .messages({
-      'number.base': 'An issue occurred linking this update to an existing record. Please inform the Payments & Documents Services team.'
+      'number.base': 'An issue occurred linking this update to an existing record. Inform the Payments & Documents Services team'
     }),
   action: Joi.string()
     .required()

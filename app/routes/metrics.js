@@ -6,7 +6,7 @@ const { METRICS_VIEWS } = require('../constants/views')
 const MONTHS = require('../constants/months')
 const { GET } = require('../constants/api-methods')
 
-const CRITICAL_ERROR = 'Unable to load metrics from both payment and document services. Please try again later or contact the Payments and Documents team.'
+const CRITICAL_ERROR = 'Unable to load metrics from both payment and document services. Try again later or contact the Payments and Documents team'
 const AUTH_SCOPE = { scope: [applicationAdmin, metricsViewer] }
 
 const buildPartialFailureMessage = (paymentsMetrics, statementsMetrics) => {
@@ -18,7 +18,7 @@ const buildPartialFailureMessage = (paymentsMetrics, statementsMetrics) => {
     errors.push('document metrics')
   }
   const connectionIssue = paymentsMetrics.errorType === 'connection' || statementsMetrics.errorType === 'connection'
-  return `Unable to load ${errors.join(' and ')}. ${connectionIssue ? 'Connection issue detected. ' : ''}Please try again later. If this error persists, contact a member of the Payments and Documents team.`
+  return `Unable to load ${errors.join(' and ')}. ${connectionIssue ? 'Connection issue detected. ' : ''}Try again later. If this error persists, contact a member of the Payments and Documents team`
 }
 
 const buildNoDataMessage = (noData, noPaymentData, noStatementData) => {
@@ -87,7 +87,7 @@ const buildFallbackViewData = () => {
     selectedMonth: null,
     availableYears: generateSchemeYears(),
     availableMonths: MONTHS,
-    error: 'Unable to load metrics. Please try again later.'
+    error: 'Unable to load metrics. Try again later'
   }
 }
 

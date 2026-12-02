@@ -117,7 +117,7 @@ describe('alert-route-helpers', () => {
     const value = 'Email address is required, Something unexpected'
 
     expect(sanitiseValidationError(value)).toBe(
-      'There was a problem with your submission. Please try again.'
+      'There was a problem with your submission. Try again'
     )
   })
 

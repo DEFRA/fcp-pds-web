@@ -229,13 +229,6 @@
               id="pagination-page-number"
               value="0"
             />
-            {% if continuationToken %}
-              <input
-                type="hidden"
-                name="continuationToken"
-                value="{{ continuationToken }}"
-              />
-            {% endif %}
           </form>
 
           {% set paginationItems = [] %}

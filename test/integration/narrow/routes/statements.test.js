@@ -143,6 +143,15 @@ describe('Statements routes', () => {
       expect($('a[href="?limit=5000&pageNumber=0&frn=1100021264"]').text()).toBe('5000')
     })
 
+    test('pagination form does not send the continuation token so the selected page is used', async () => {
+      searchStatements.mockResolvedValue({ statements: [STATEMENT], continuationToken: '5000', totalCount: 6000 })
+
+      const { $ } = await getPage(`${STATEMENT_PATHS.STATEMENT_RESULTS}?frn=1100021264&pageNumber=1`)
+
+      expect($('#pagination-form input[name="continuationToken"]')).toHaveLength(0)
+      expect($('.govuk-pagination__prev a').attr('onclick')).toContain('.value = 0;')
+    })
+
     test('uses the selected records per page', async () => {
       searchStatements.mockResolvedValue({ statements: [STATEMENT], totalCount: 12000 })
 

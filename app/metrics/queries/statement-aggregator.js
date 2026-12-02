@@ -65,7 +65,7 @@ const getStatementMetrics = async (period = 'ytd', schemeYear = null, month = nu
         statementsByScheme: []
       },
       error: true,
-      message: 'Unable to load document metrics. Please try again later.'
+      message: 'Unable to load document metrics. Try again later.'
     }
   }
 }

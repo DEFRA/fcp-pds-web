@@ -90,11 +90,11 @@ const config = convict({
     default: '',
     env: 'BATCH_PROCESSOR_ENDPOINT'
   },
-  googleAnalyticsMeasurementId: {
-    doc: 'Google Analytics Measurement ID',
+  googleTagManagerContainerId: {
+    doc: 'Google Tag Manager container ID',
     format: String,
     default: '',
-    env: 'GOOGLE_ANALYTICS_MEASUREMENT_ID'
+    env: 'GOOGLE_TAG_MANAGER_CONTAINER_ID'
   },
   analyticsEnabled: {
     doc: 'Enable analytics functionality.',

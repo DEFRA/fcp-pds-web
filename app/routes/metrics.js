@@ -18,7 +18,7 @@ const buildPartialFailureMessage = (paymentsMetrics, statementsMetrics) => {
     errors.push('document metrics')
   }
   const connectionIssue = paymentsMetrics.errorType === 'connection' || statementsMetrics.errorType === 'connection'
-  return `Unable to load ${errors.join(' and ')}. ${connectionIssue ? 'Connection issue detected. ' : ''}Try again later If this error persists, contact a member of the Payments and Documents team`
+  return `Unable to load ${errors.join(' and ')}. ${connectionIssue ? 'Connection issue detected. ' : ''}Try again later. If this error persists, contact a member of the Payments and Documents team`
 }
 
 const buildNoDataMessage = (noData, noPaymentData, noStatementData) => {

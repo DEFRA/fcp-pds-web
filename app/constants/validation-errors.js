@@ -36,7 +36,7 @@ module.exports = {
   STATEMENT_ACCESS_DENIED_ERROR: 'Access denied',
   STATEMENT_DOWNLOAD_ERROR: 'An error occurred while downloading the statement',
   STATEMENT_NOT_FOUND_ERROR: 'Statement not found',
-  STATEMENT_SEARCH_COMBINED_CRITERIA_ERROR: 'Search using either the full filename OR individual criteria, not both',
+  STATEMENT_SEARCH_COMBINED_CRITERIA_ERROR: 'Search using either the full filename or individual criteria, not both',
   STATEMENT_SEARCH_ERROR: 'An error occurred while searching for statements',
   UNEXPECTED_FILE_FORMAT_ERROR: 'The file is not in the expected format'
 }

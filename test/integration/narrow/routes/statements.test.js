@@ -20,7 +20,7 @@ const { testPageAccess } = require('../../../helpers/test-page-access')
 
 const FILENAME = 'FFC_PaymentDelinkedStatement_DP_2024_1100021264_2025101508224868.pdf'
 const STATEMENT = { filename: FILENAME, scheme: 'DP', year: '2024', frn: '1100021264', timestamp: '15-10-2025 08:22' }
-const COMBINED_CRITERIA_ERROR = 'Please search using either the full filename OR individual criteria, not both'
+const COMBINED_CRITERIA_ERROR = 'Search using either the full filename or individual criteria, not both'
 
 describe('Statements routes', () => {
   let server

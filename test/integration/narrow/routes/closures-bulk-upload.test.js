@@ -148,7 +148,7 @@ describe('Bulk closure upload: CSV file through the web route to the retention A
     const res = await uploadClosureCsv(server, auth, csv)
 
     expect(res.statusCode).toBe(400)
-    expect(getErrors(res)).toContain('The uploaded file is too large. Please upload a file smaller than 5 MB')
+    expect(getErrors(res)).toContain('The uploaded file is too large. Upload a file smaller than 5 MB')
     expect(postRetention).not.toHaveBeenCalled()
   })
 })

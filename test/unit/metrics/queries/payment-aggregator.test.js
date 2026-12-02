@@ -299,7 +299,7 @@ describe('payment-aggregator', () => {
 
         expect(consoleErrorSpy).toHaveBeenCalledWith('Error fetching payment metrics:', 'API connection failed')
         expect(result.error).toBe(true)
-        expect(result.message).toBe('Unable to load payment metrics. Please try again later')
+        expect(result.message).toBe('Unable to load payment metrics. Try again later')
         expect(result.data).toEqual({
           totalPayments: 0,
           totalValue: 0,
@@ -360,7 +360,7 @@ describe('payment-aggregator', () => {
 
         expect(consoleErrorSpy).toHaveBeenCalled()
         expect(result.error).toBe(true)
-        expect(result.message).toBe('Unable to load payment metrics. Please try again later')
+        expect(result.message).toBe('Unable to load payment metrics. Try again later')
         expect(result.data).toEqual({
           totalPayments: 0,
           totalValue: 0,
@@ -383,7 +383,7 @@ describe('payment-aggregator', () => {
 
         expect(consoleErrorSpy).toHaveBeenCalled()
         expect(result.error).toBe(true)
-        expect(result.message).toBe('Unable to load payment metrics. Please try again later')
+        expect(result.message).toBe('Unable to load payment metrics. Try again later')
         expect(result.data).toEqual({
           totalPayments: 0,
           totalValue: 0,

@@ -407,7 +407,7 @@ describe('statement-aggregator', () => {
 
         expect(consoleErrorSpy).toHaveBeenCalledWith('Error fetching document metrics:', expect.any(Error))
         expect(result.error).toBe(true)
-        expect(result.message).toBe('Unable to load document metrics. Please try again later')
+        expect(result.message).toBe('Unable to load document metrics. Try again later')
         expect(result.data).toEqual({
           totalStatements: 0,
           totalPrintPost: 0,
@@ -441,7 +441,7 @@ describe('statement-aggregator', () => {
 
         expect(consoleErrorSpy).toHaveBeenCalled()
         expect(result.error).toBe(true)
-        expect(result.message).toBe('Unable to load document metrics. Please try again later')
+        expect(result.message).toBe('Unable to load document metrics. Try again later')
         expect(result.data).toEqual({
           totalStatements: 0,
           totalPrintPost: 0,
@@ -459,7 +459,7 @@ describe('statement-aggregator', () => {
 
         expect(consoleErrorSpy).toHaveBeenCalled()
         expect(result.error).toBe(true)
-        expect(result.message).toBe('Unable to load document metrics. Please try again later')
+        expect(result.message).toBe('Unable to load document metrics. Try again later')
         expect(result.data).toEqual({
           totalStatements: 0,
           totalPrintPost: 0,

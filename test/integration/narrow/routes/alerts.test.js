@@ -699,7 +699,7 @@ describe('Alerts route handlers', () => {
   test('add recipient by scheme preserves the blocked-domain error when returning to the form', async () => {
     const path = '/alerts/add-recipient-by-scheme'
     const payload = { emailAddress: 'user@example.js', schemeId: '1', 1: 'payment_alert', crumb: 'ignored' }
-    const message = 'The email address is not allowed. Please contact the Payment & Document Services team if you believe this is a mistake'
+    const message = 'The email address is not allowed. Contact the Payment & Document Services team if you believe this is a mistake'
     updateAlertUser.mockImplementationOnce((_account, _payload, toolkit, _successPath, errorRedirect) =>
       toolkit.redirect(errorRedirect(new Error(message))).takeover()
     )

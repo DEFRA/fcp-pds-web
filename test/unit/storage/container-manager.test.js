@@ -4,7 +4,8 @@ jest.mock('../../../app/config', () => ({
     reportContainer: 'report-container',
     dataRequestContainer: 'data-request-container',
     statementsContainer: 'statements-container',
-    retentionContainer: 'retention-container'
+    retentionContainer: 'retention-container',
+    documentationContainer: 'documentation-container'
   }
 }))
 
@@ -103,6 +104,16 @@ describe('getContainerClient', () => {
     expect(getRetentionContainerClient)
       .toHaveBeenCalledWith('retention-container')
 
+    expect(client).toBe(mockClient)
+  })
+
+  test('returns the pay client for the documentation container', async () => {
+    const mockClient = { name: 'documentation-client' }
+    getPayEventStoreContainerClient.mockResolvedValue(mockClient)
+
+    const client = await getContainerClient('documentation-container')
+
+    expect(getPayEventStoreContainerClient).toHaveBeenCalledWith('documentation-container')
     expect(client).toBe(mockClient)
   })
 })

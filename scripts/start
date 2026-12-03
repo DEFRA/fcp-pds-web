@@ -1,37 +1,40 @@
 #!/usr/bin/env sh
 
-if [ -z "$(docker network ls --filter name=^ffc-pay$ --format={{.Name}})" ]; then
-  echo "Creating ffc-pay Docker network"
-  docker network create ffc-pay
-fi
-
-if [ -z "$(docker network ls --filter name=^ffc-doc$ --format={{.Name}})" ]; then
-  echo "Creating ffc-doc Docker network"
-  docker network create ffc-doc
-fi
-
-if [ -z "$(docker network ls --filter name=^fcp-pds$ --format={{.Name}})" ]; then
-  echo "Creating fcp-pds Docker network"
-  docker network create fcp-pds
-fi
-
-if [ -n "$(docker container ls --filter label=com.docker.compose.pay.role=ffc-pay-event-store-azurite --format={{.ID}})" ]; then
-  echo "Azurite container already exists, skipping creation"
-  args="--scale ffc-pay-event-store-azurite=0"
-fi
-
 set -e
 projectRoot="$(a="/$0"; a=${a%/*}; a=${a:-.}; a=${a#/}/; cd "$a/.." || return; pwd)"
 
 cd "${projectRoot}"
 
-docker compose down
+sh scripts/start-shared-azurite
+
+for network in ffc-doc fcp-pds; do
+  if ! docker network inspect "$network" >/dev/null 2>&1; then
+    docker network create "$network" || docker network inspect "$network" >/dev/null
+  fi
+done
+
+compose_app() {
+  docker compose \
+    -f docker-compose.yaml \
+    -f docker-compose.override.yaml \
+    -f docker-compose.link.yaml \
+    "$@"
+}
+
+compose_app run --rm --no-deps -T fcp-pds-web node -e '
+  const { BlobServiceClient } = require("@azure/storage-blob")
+  const { payEventStoreConnectionStr, documentationContainer } = require("./app/config/storage")
+  const client = BlobServiceClient.fromConnectionString(payEventStoreConnectionStr)
+
+  client.getContainerClient(documentationContainer).createIfNotExists().catch(error => {
+    console.error("Could not initialise the local documentation container:", error.message)
+    process.exitCode = 1
+  })
+'
+
+compose_app down
 docker compose -f docker-compose.migrate.yaml down
 # Ensure container images are up to date
 docker compose -f docker-compose.migrate.yaml run --rm database-up
 
-docker compose \
-  -f docker-compose.yaml \
-  -f docker-compose.override.yaml \
-  -f docker-compose.link.yaml \
-  up $args $@
+compose_app up "$@"

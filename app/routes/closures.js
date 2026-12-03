@@ -1,8 +1,10 @@
+const Boom = require('@hapi/boom')
 const { postRetention, getRetentionData } = require('../api')
 const { handleBulkClosureError } = require('../closure/handle-bulk-closure-error')
 const { handleBulkClosure } = require('../closure/handle-bulk-closure')
 const { getClosures } = require('../closure')
 const { getRetentionExtractDownloadStreamAndDeleteAfter } = require('../storage')
+const { getDocumentationDownload } = require('../storage/documentation')
 const { addDateErrorIfRequired, buildPaginationItems, getSchemesForClosures, parsePaginationParams } = require('../helpers')
 
 const { CLOSURE_PATHS } = require('../constants/paths')
@@ -18,6 +20,7 @@ const { CLOSURE_EXISTS_ERROR, FILE_TOO_LARGE_ERROR } = require('../constants/val
 const { GET } = require('../constants/api-methods')
 
 const AUTH_SCOPE = { scope: [applicationAdmin, closureViewer] }
+const GUIDE_FILENAME = 'DS1-Agreement closures - service design.pdf'
 
 const buildClosuresViewModel = ({
   closures,
@@ -251,6 +254,27 @@ module.exports = [
       auth: AUTH_SCOPE,
       handler: async (_request, h) => {
         return h.view(CLOSURE_VIEWS.BULK)
+      }
+    }
+  },
+  {
+    method: GET,
+    path: CLOSURE_PATHS.GUIDE,
+    options: {
+      auth: AUTH_SCOPE,
+      handler: async (_request, h) => {
+        try {
+          const { readableStreamBody } = await getDocumentationDownload(GUIDE_FILENAME)
+
+          return h.response(readableStreamBody)
+            .type('application/pdf')
+            .header('Content-Disposition', `attachment; filename="${GUIDE_FILENAME}"`)
+        } catch (error) {
+          if (error.code === 'BlobNotFound') {
+            throw Boom.notFound()
+          }
+          throw error
+        }
       }
     }
   },

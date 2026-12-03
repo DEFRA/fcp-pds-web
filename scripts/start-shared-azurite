@@ -1,0 +1,21 @@
+#!/usr/bin/env sh
+
+set -e
+project_root="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
+
+legacy_owners="$(docker container ls \
+  --filter label=com.docker.compose.pay.role=ffc-pay-event-store-azurite \
+  --format '{{if ne (.Label "com.docker.compose.project") "ffc-pay-event-store-local"}}{{.Names}}{{end}}')"
+
+if [ -n "$legacy_owners" ]; then
+  printf 'Legacy shared Azurite is still running:\n%s\n' "$legacy_owners" >&2
+  printf 'Copy out any blobs you want to keep, stop the listed container(s), then retry.\n' >&2
+  exit 1
+fi
+
+if ! docker network inspect ffc-pay >/dev/null 2>&1; then
+  docker network create ffc-pay || docker network inspect ffc-pay >/dev/null
+fi
+
+docker compose --env-file /dev/null -p ffc-pay-event-store-local \
+  -f "$project_root/docker-compose.azurite.yaml" up -d --wait --no-recreate

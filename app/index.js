@@ -3,15 +3,14 @@ const { setup } = require('./insights')
 const { createServer } = require('./server')
 
 const init = async () => {
-  try {
-    const server = await createServer()
-    await server.start()
-    console.log('Server running on %s', server.info.uri)
-  } catch (err) {
-    console.log(err)
-    process.exit(1)
-  }
+  const server = await createServer()
+  await server.start()
+  console.log('Server running on %s', server.info.uri)
 }
 
 setup()
-init()
+
+init().catch((err) => {
+  console.log(err)
+  process.exit(1)
+})

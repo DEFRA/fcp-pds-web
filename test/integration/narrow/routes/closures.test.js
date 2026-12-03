@@ -14,6 +14,10 @@ jest.mock('../../../../app/storage', () => ({
   getRetentionExtractDownloadStreamAndDeleteAfter: jest.fn()
 }))
 
+jest.mock('../../../../app/storage/container-manager', () => ({
+  getContainerClient: jest.fn()
+}))
+
 const { Readable } = require('stream')
 const cheerio = require('cheerio')
 const { applicationAdmin } = require('../../../../app/auth/permissions')
@@ -29,6 +33,8 @@ const { CLOSURE_VIEWS } = require('../../../../app/constants/views')
 const { AGREEMENT_CLOSURES_LINKS } = require('../../../../app/constants/section-links')
 
 const { getRetentionExtractDownloadStreamAndDeleteAfter } = require('../../../../app/storage')
+const { getContainerClient } = require('../../../../app/storage/container-manager')
+const { storageConfig } = require('../../../../app/config')
 
 beforeEach(() => {
   getSchemesForClosures.mockResolvedValue([
@@ -81,6 +87,12 @@ describe('Closures', () => {
 
       expect(res.statusCode).toBe(200)
       expect($('h1').text()).toBe(h1)
+    })
+
+    test('bulk closure page links to the agreement closure guide', async () => {
+      const { $ } = await loadPage('GET', CLOSURE_PATHS.BULK, auth)
+
+      expect($(`a[href="${CLOSURE_PATHS.GUIDE}"]`).text()).toContain('download the agreement closure guide')
     })
 
     test.each(getRoutes)('%s returns 403 with no permission', async ({ url }) => {
@@ -137,6 +149,44 @@ describe('Closures', () => {
 
       expect(res.statusCode).toBe(200)
       expect($('h1').text()).toBe('Search agreement closures')
+    })
+  })
+
+  describe('GET agreement closure guide filename route', () => {
+    test('streams the guide from the documentation container', async () => {
+      const filename = 'DS1-Agreement closures - service design.pdf'
+      const readableStreamBody = Readable.from([Buffer.from('%PDF-1.7')], { objectMode: false })
+      const download = jest.fn().mockResolvedValue({ readableStreamBody })
+      const getBlockBlobClient = jest.fn().mockReturnValue({ download })
+      getContainerClient.mockResolvedValue({ getBlockBlobClient })
+
+      const res = await server.inject({ method: 'GET', url: CLOSURE_PATHS.GUIDE, auth })
+
+      expect(res.statusCode).toBe(200)
+      expect(res.headers['content-type']).toBe('application/pdf')
+      expect(res.headers['content-disposition']).toBe(`attachment; filename="${filename}"`)
+      expect(res.payload).toBe('%PDF-1.7')
+      expect(getContainerClient).toHaveBeenCalledWith(storageConfig.documentationContainer)
+      expect(getBlockBlobClient).toHaveBeenCalledWith(filename)
+      expect(getRetentionData).not.toHaveBeenCalled()
+    })
+
+    test('returns 404 if the guide blob is missing', async () => {
+      const download = jest.fn().mockRejectedValue(Object.assign(new Error('Blob missing'), { code: 'BlobNotFound' }))
+      getContainerClient.mockResolvedValue({ getBlockBlobClient: () => ({ download }) })
+
+      const res = await server.inject({ method: 'GET', url: CLOSURE_PATHS.GUIDE, auth })
+
+      expect(res.statusCode).toBe(404)
+    })
+
+    test('requires closure permissions before accessing storage', async () => {
+      auth.credentials.scope = []
+
+      const res = await server.inject({ method: 'GET', url: CLOSURE_PATHS.GUIDE, auth })
+
+      expect(res.statusCode).toBe(403)
+      expect(getContainerClient).not.toHaveBeenCalled()
     })
   })
 

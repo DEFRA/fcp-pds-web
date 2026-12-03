@@ -35,8 +35,8 @@ services:
       - postgres_data:/var/lib/postgresql/data
 
   ffc-pay-event-store-azurite:
-    labels:
-      com.docker.compose.pay.role: test
+    image: mcr.microsoft.com/azure-storage/azurite:3.35.0
+    command: "azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --skipApiVersionCheck"
 
 networks:
   docs:

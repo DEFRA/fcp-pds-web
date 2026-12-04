@@ -24,7 +24,7 @@ const { HOLDS_VIEWS } = require('../constants/views')
 const { addHoldType, bulkHold, editHoldType, hold, holdResultsQuery, holdSearch } = require('./schemas/holds')
 
 const AUTH_SCOPE = { scope: [applicationAdmin, holdViewer] }
-const BULK_TYPES = ['add', 'remove']
+const BULK_TYPES = new Set(['add', 'remove'])
 
 const getEditableCategory = async (holdCategoryId) => {
   const { paymentHoldCategories } = await getHoldCategories()
@@ -244,7 +244,7 @@ const bulkRoutes = [
       auth: AUTH_SCOPE,
       handler: async (request, h) => {
         const type = request.query?.type
-        if (!BULK_TYPES.includes(type)) {
+        if (!BULK_TYPES.has(type)) {
           return h.redirect(HOLDS_PATHS.BULK_LANDING)
         }
         const { holdCategoryRadios, selectScheme, selectHoldCategoryId } = await getHoldFormViewData(request.query?.holdCategoryId)

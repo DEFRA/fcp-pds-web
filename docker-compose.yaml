@@ -7,6 +7,7 @@ services:
     container_name: fcp-pds-web
     depends_on:
       - fcp-pds-web-postgres
+      - fcp-pds-web-redis
     environment:
       APPINSIGHTS_CLOUDROLE: fcp-pds-web-local
       APPLICATIONINSIGHTS_CONNECTION_STRING: ${APPLICATIONINSIGHTS_CONNECTION_STRING}
@@ -35,6 +36,8 @@ services:
       PAY_AZURE_STORAGE_ACCOUNT_NAME: ${PAY_AZURE_STORAGE_ACCOUNT_NAME:-devstoreaccount1}
       DOC_AZURE_STORAGE_ACCOUNT_NAME: ${DOC_AZURE_STORAGE_ACCOUNT_NAME:-devstoreaccount1}
       PDS_AZURE_STORAGE_ACCOUNT_NAME: ${PDS_AZURE_STORAGE_ACCOUNT_NAME:-devstoreaccount1}
+      REDIS_HOSTNAME: fcp-pds-web-redis
+      REDIS_PASSWORD: redis
 
   fcp-pds-web-postgres:
     image: postgres:16.5-alpine
@@ -42,3 +45,6 @@ services:
       POSTGRES_DB: fcp_pds_web
       POSTGRES_PASSWORD: ppp
       POSTGRES_USERNAME: postgres
+
+  fcp-pds-web-redis:
+    image: redis:6.2.7

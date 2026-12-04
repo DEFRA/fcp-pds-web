@@ -9,6 +9,7 @@ services:
     container_name: fcp-pds-web-test
     depends_on:
       - fcp-pds-web-postgres
+      - fcp-pds-web-redis
       - ffc-pay-event-store-azurite
     command: npm run test
     volumes:

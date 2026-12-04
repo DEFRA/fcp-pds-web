@@ -9,6 +9,7 @@ const mgmtPermissions = {
   injectionViewer: 'Management.Pay.Injection',
   closureViewer: 'Management.Pay.Closure',
   alertAdmin: 'Payment.Alert.Admin',
+  manualPaymentsAdmin: 'Payment.Manual-Payments.Admin',
   statementViewer: 'Management.Doc.Statement',
   metricsViewer: 'Management.Pds.Metrics',
   resetViewer: 'Management.Pay.Reset',

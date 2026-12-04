@@ -19,6 +19,8 @@ container:
   payAzureStorageAccountName: devffcpayst1001
   docAzureStorageAccountName: devffcdocst1001
   azureAppRegistrationRedirectUrl: authenticate
+  redisHostname: DEVFFCINFRD1001.redis.cache.windows.net
+  redisPort: 6380
 
 secretProviderClass:
   azure:
@@ -29,6 +31,8 @@ secretProviderClass:
       - objectName: dev-fcp-pds-web-client-secret
         objectType: secret
       - objectName: dev-ffc-pay-cookie-password
+        objectType: secret
+      - objectName: dev-redisPassword
         objectType: secret
 
   secretObjects:
@@ -41,3 +45,5 @@ secretProviderClass:
           key: AZUREID_CLIENT_SECRET
         - objectName: dev-ffc-pay-cookie-password
           key: COOKIE_PASSWORD
+        - objectName: dev-redisPassword
+          key: REDIS_PASSWORD

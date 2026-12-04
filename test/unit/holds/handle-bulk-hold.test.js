@@ -68,7 +68,7 @@ describe('handleBulkHold', () => {
     await flushPromises()
     expect(setLoadingStatus).toHaveBeenLastCalledWith(request, expect.stringMatching(UUID), {
       status: 'failed',
-      message: 'There was a problem validating your uploaded data. The FRN, "123" is invalid. Please check your file and try again.'
+      message: 'There was a problem validating your uploaded data. The FRN, "123" is invalid. Check your file and try again'
     })
     expect(processUpload).not.toHaveBeenCalled()
   })
@@ -80,7 +80,7 @@ describe('handleBulkHold', () => {
     await flushPromises()
     expect(setLoadingStatus).toHaveBeenLastCalledWith(request, expect.anything(), {
       status: 'failed',
-      message: 'There was a problem validating your uploaded data: one, two. Please check your file and try again.'
+      message: 'There was a problem validating your uploaded data: one, two. Check your file and try again'
     })
   })
 

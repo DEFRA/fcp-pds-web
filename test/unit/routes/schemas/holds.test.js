@@ -50,7 +50,7 @@ describe('holds schemas', () => {
 
     test('rejects missing values with friendly messages', () => {
       expect(messages(bulkHold.validate({ file, type: 'other' }, { abortEarly: false }))).toEqual([
-        'An error has occurred. Please return to the manage payment holds in bulk page.',
+        'An error has occurred. Return to the manage payment holds in bulk page',
         'Scheme is required',
         'Category is required'
       ])

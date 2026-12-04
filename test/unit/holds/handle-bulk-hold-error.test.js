@@ -37,7 +37,7 @@ describe('handleBulkHoldError', () => {
   test('shows a file too large error and falls back to the crumb in state', async () => {
     await handleBulkHoldError({ payload: undefined, state: { crumb: 'state-crumb' } }, h, { output: { statusCode: 413 } })
     expect(h.view.mock.calls[0][1]).toMatchObject({
-      errors: { details: [{ message: 'The uploaded file is too large. Please upload a file smaller than 1 MB.', path: ['file'], context: { key: 'file' } }] },
+      errors: { details: [{ message: 'The uploaded file is too large. Upload a file smaller than 1 MB', path: ['file'], context: { key: 'file' } }] },
       crumb: 'state-crumb'
     })
   })

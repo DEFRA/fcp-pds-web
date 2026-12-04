@@ -7,8 +7,8 @@ const { processHoldData } = require('./process-hold-data')
 const { processUpload } = require('./process-upload')
 
 const getValidationMessage = (errors) => errors._original?.frn
-  ? `There was a problem validating your uploaded data. The FRN, "${errors._original.frn}" is invalid. Please check your file and try again.`
-  : `There was a problem validating your uploaded data: ${errors.details.map(detail => detail.message).join(', ')}. Please check your file and try again.`
+  ? `There was a problem validating your uploaded data. The FRN, "${errors._original.frn}" is invalid. Check your file and try again`
+  : `There was a problem validating your uploaded data: ${errors.details.map(detail => detail.message).join(', ')}. Check your file and try again`
 
 const handleBulkHold = async (request, h) => {
   try {

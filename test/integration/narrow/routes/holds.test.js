@@ -305,7 +305,7 @@ describe('Payment holds routes', () => {
       expect(res.statusCode).toBe(200)
       expect(await getJobStatus(res)).toEqual({
         status: 'failed',
-        message: 'There was a problem validating your uploaded data. The FRN, "123" is invalid. Please check your file and try again.'
+        message: 'There was a problem validating your uploaded data. The FRN, "123" is invalid. Check your file and try again'
       })
       expect(postProcessing).not.toHaveBeenCalled()
     })
@@ -331,7 +331,7 @@ describe('Payment holds routes', () => {
     test('shows an error when the file is too large', async () => {
       const res = await upload({ type: 'add', selectScheme: SFI, holdCategoryId: 1 }, 'a'.repeat(MAX_BYTES + 1))
       expect(res.statusCode).toBe(400)
-      expect(getErrors(res)).toEqual(['The uploaded file is too large. Please upload a file smaller than 1 MB.'])
+      expect(getErrors(res)).toEqual(['The uploaded file is too large. Upload a file smaller than 1 MB'])
     })
 
     test('fails the job when the processing service fails', async () => {

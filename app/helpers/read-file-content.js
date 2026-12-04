@@ -1,4 +1,4 @@
-const fs = require('fs')
+const fs = require('node:fs')
 
 const readFileContent = (path) => {
   return fs.readFileSync(path, 'utf8')

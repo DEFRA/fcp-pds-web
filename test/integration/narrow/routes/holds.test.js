@@ -135,7 +135,7 @@ describe('Payment holds routes', () => {
     test('shows a validation error for an invalid FRN', async () => {
       const res = await postForm(HOLDS_PATHS.RESULTS, { frn: '123' }, HOLDS_PATHS.SEARCH)
       expect(res.statusCode).toBe(400)
-      expect(getErrors(res)).toEqual(['FRN (Firm Reference Number) must be 10 digits'])
+      expect(getErrors(res)).toEqual(['FRN is too short. Enter a 10-digit FRN'])
     })
 
     test('lists open holds only', async () => {
@@ -186,7 +186,7 @@ describe('Payment holds routes', () => {
     test('shows validation errors on the add page', async () => {
       const res = await postForm(HOLDS_PATHS.ADD_CONFIRM, { frn: '12' })
       expect(res.statusCode).toBe(400)
-      expect(getErrors(res)).toEqual(expect.arrayContaining(['FRN (Firm Reference Number) must be 10 digits']))
+      expect(getErrors(res)).toEqual(expect.arrayContaining(['FRN is too short. Enter a 10-digit FRN']))
     })
 
     test('creates the hold and redirects to manage', async () => {
@@ -319,7 +319,7 @@ describe('Payment holds routes', () => {
     test('shows only the scheme error when the scheme and category are missing', async () => {
       const res = await upload({ type: 'add' })
       expect(res.statusCode).toBe(400)
-      expect(getErrors(res)).toEqual(['Scheme is required'])
+      expect(getErrors(res)).toEqual(['Select a scheme'])
     })
 
     test('shows an error when the file is not a CSV', async () => {
@@ -409,7 +409,7 @@ describe('Payment holds routes', () => {
     })
 
     test('does not remove a mandatory hold type', async () => {
-      const res = await postForm(HOLDS_PATHS.REMOVE_TYPE_CONFIRM, { holdCategoryId: 2 }, `${HOLDS_PATHS.REMOVE_TYPE}?holdCategoryId=1`)
+      const res = await postForm(HOLDS_PATHS.REMOVE_TYPE, { holdCategoryId: 2 }, `${HOLDS_PATHS.REMOVE_TYPE}?holdCategoryId=1`)
       expect(postProcessing).not.toHaveBeenCalled()
       expect(res.headers.location).toBe(HOLDS_PATHS.TYPES)
     })
@@ -420,7 +420,7 @@ describe('Payment holds routes', () => {
     })
 
     test('removes a hold type', async () => {
-      const res = await postForm(HOLDS_PATHS.REMOVE_TYPE_CONFIRM, { holdCategoryId: 1 }, `${HOLDS_PATHS.REMOVE_TYPE}?holdCategoryId=1`)
+      const res = await postForm(HOLDS_PATHS.REMOVE_TYPE, { holdCategoryId: 1 }, `${HOLDS_PATHS.REMOVE_TYPE}?holdCategoryId=1`)
       expect(postProcessing).toHaveBeenCalledWith('/remove-hold-type', { holdCategoryId: 1 })
       expect(res.headers.location).toBe(`${HOLDS_PATHS.TYPES}?removedCategory=Outstanding%20debt`)
     })
@@ -428,7 +428,7 @@ describe('Payment holds routes', () => {
     test('redirects with an error when a hold type cannot be removed', async () => {
       postProcessing.mockRejectedValue(new Error('active holds'))
       jest.spyOn(console, 'error').mockImplementation(() => {})
-      const res = await postForm(HOLDS_PATHS.REMOVE_TYPE_CONFIRM, { holdCategoryId: 1 }, `${HOLDS_PATHS.REMOVE_TYPE}?holdCategoryId=1`)
+      const res = await postForm(HOLDS_PATHS.REMOVE_TYPE, { holdCategoryId: 1 }, `${HOLDS_PATHS.REMOVE_TYPE}?holdCategoryId=1`)
       expect(res.headers.location).toBe('payment-holds/types?error=true')
     })
   })

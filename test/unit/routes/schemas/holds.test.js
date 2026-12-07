@@ -10,7 +10,7 @@ describe('holds schemas', () => {
 
     test('rejects an invalid FRN and missing category', () => {
       expect(messages(hold.validate({ frn: '123' }, { abortEarly: false }))).toEqual([
-        'FRN (Firm Reference Number) must be 10 digits',
+        'FRN is too short. Enter a 10-digit FRN',
         'Choose a hold category'
       ])
     })
@@ -22,7 +22,7 @@ describe('holds schemas', () => {
     })
 
     test('rejects an invalid FRN', () => {
-      expect(messages(holdSearch.validate({ frn: '12' }))).toEqual(['FRN (Firm Reference Number) must be 10 digits'])
+      expect(messages(holdSearch.validate({ frn: '12' }))).toEqual(['FRN is too short. Enter a 10-digit FRN'])
     })
   })
 
@@ -51,7 +51,7 @@ describe('holds schemas', () => {
     test('rejects missing values with friendly messages', () => {
       expect(messages(bulkHold.validate({ file, type: 'other' }, { abortEarly: false }))).toEqual([
         'An error has occurred. Return to the manage payment holds in bulk page',
-        'Scheme is required',
+        'Select a scheme',
         'Category is required'
       ])
     })
@@ -71,7 +71,7 @@ describe('holds schemas', () => {
     })
 
     test('requires a scheme for a new hold type', () => {
-      expect(messages(addHoldType.validate({ categoryName: 'Type' }))).toEqual(['A scheme must be selected'])
+      expect(messages(addHoldType.validate({ categoryName: 'Type' }))).toEqual(['Select a scheme'])
     })
 
     test('requires a category to edit', () => {

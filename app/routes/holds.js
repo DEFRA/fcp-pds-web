@@ -401,7 +401,7 @@ const typeRoutes = [
   },
   {
     method: POST,
-    path: HOLDS_PATHS.REMOVE_TYPE_CONFIRM,
+    path: HOLDS_PATHS.REMOVE_TYPE,
     options: {
       auth: AUTH_SCOPE,
       handler: async (request, h) => {

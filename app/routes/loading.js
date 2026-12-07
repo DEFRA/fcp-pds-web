@@ -1,11 +1,12 @@
 const { get, drop } = require('../cache')
 const { applicationAdmin, holdViewer } = require('../auth/permissions')
+const { DELETE, GET } = require('../constants/api-methods')
 
 const HTTP_STATUS = require('../constants/http-status-codes')
 const AUTH_SCOPE = { scope: [applicationAdmin, holdViewer] }
 
 const createGetLoadingStatusRoute = () => ({
-  method: 'GET',
+  method: GET,
   path: '/loading/{jobId}',
   options: {
     auth: AUTH_SCOPE,
@@ -30,7 +31,7 @@ const createGetLoadingStatusRoute = () => ({
 })
 
 const createDropLoadingStatusRoute = () => ({
-  method: 'DELETE',
+  method: DELETE,
   path: '/loading/{jobId}',
   options: {
     auth: AUTH_SCOPE,

@@ -10,15 +10,15 @@ describe('processHoldData', () => {
   })
 
   test.each([
-    ['too short', '123'],
-    ['too long', '12345678901'],
-    ['not a number', 'ABCDEFGHIJ'],
-    ['empty', '']
-  ])('returns a validation error when an FRN is %s', async (_, frn) => {
+    ['too short', '123', 'FRN is too short. Enter a 10-digit FRN'],
+    ['too long', '12345678901', 'FRN is too long. Enter a 10-digit FRN'],
+    ['not a number', 'ABCDEFGHIJ', 'FRN must only include numbers'],
+    ['empty', '', 'FRN must only include numbers']
+  ])('returns a validation error when an FRN is %s', async (_, frn, message) => {
     const { errors, uploadData } = await processHoldData(`1234567890,${frn}`)
     expect(uploadData).toBeUndefined()
     expect(errors.name).toBe('ValidationError')
-    expect(errors.details[0].message).toBe('A provided FRN is not in the required format')
+    expect(errors.details[0].message).toBe(message)
     expect(errors._original.frn).toBe(frn)
   })
 })

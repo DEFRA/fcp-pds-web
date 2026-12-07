@@ -6,7 +6,7 @@ const {
   HOLD_TYPE_NAME_REQUIRED_ERROR,
   HOLD_TYPE_NAME_RESERVED_ERROR,
   NO_HOLD_CATEGORY_TO_EDIT_ERROR,
-  NO_HOLD_SCHEME_SELECTED_ERROR
+  NO_SCHEME_SELECTED_ERROR
 } = require('../../../constants/validation-errors')
 
 const categoryName = Joi.string()
@@ -37,7 +37,7 @@ const integerWithMessage = (message) => Joi.number()
   })
 
 const addHoldType = Joi.object({
-  schemeId: integerWithMessage(NO_HOLD_SCHEME_SELECTED_ERROR),
+  schemeId: integerWithMessage(NO_SCHEME_SELECTED_ERROR),
   categoryName
 })
 

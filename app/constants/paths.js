@@ -45,10 +45,9 @@ const HOLDS_PATHS = {
   BULK_LANDING: '/payment-holds/bulk-manage',
   EDIT_TYPE: '/payment-holds/edit-type',
   MANAGE: '/payment-holds/manage',
-  REMOVE: '/remove-payment-hold',
+  REMOVE: '/payment-holds/remove',
   REMOVE_CONFIRM: '/payment-holds/remove-confirm',
   REMOVE_TYPE: '/payment-holds/remove-type',
-  REMOVE_TYPE_CONFIRM: '/remove-hold-type',
   RESULTS: '/payment-holds/results',
   SEARCH: '/payment-holds/search',
   TYPES: '/payment-holds/types'

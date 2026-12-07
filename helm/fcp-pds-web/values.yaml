@@ -54,7 +54,7 @@ container:
   azureAppRegistrationTenantId:
   azureAppRegistrationClientSecret:
   azureAppRegistrationRedirectUrl: authenticate
-  googleTagManagerContainerId: GTM-NL7G6CGR
+  googleTagManagerContainerId: GTM-NL7Z95RB
   analyticsEnabled: true
   analyticsAlwaysTrack: false
 

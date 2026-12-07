@@ -57,6 +57,9 @@ container:
   googleTagManagerContainerId: GTM-NL7G6CGR
   analyticsEnabled: true
   analyticsAlwaysTrack: false
+  redisHostname: redis-host-name
+  redisPort: 6379
+  redisPassword: redis
 
 postgresService:
   postgresDb: fcp_pds_web
@@ -98,6 +101,8 @@ secretProviderClass:
         objectType: secret
       - objectName: snd2-ffc-pay-cookie-password
         objectType: secret
+      - objectName: snd2-redisPassword # secret name in Azure Key Vault
+        objectType: secret
 
   secretObjects: # creating a Kubernetes secret from the Azure Key Vault secrets
     - secretName: fcp-pds-web
@@ -109,3 +114,5 @@ secretProviderClass:
           key: AZUREID_CLIENT_SECRET
         - objectName: snd2-ffc-pay-cookie-password # secret name in Azure Key Vault
           key: COOKIE_PASSWORD # the secret key in the Kubernetes secret and use in the application
+        - objectName: snd2-redisPassword # secret name in Azure Key Vault
+          key: REDIS_PASSWORD # the secret key in the Kubernetes secret and use in the application

@@ -2,6 +2,7 @@ const convict = require('convict')
 const convictFormatWithValidator = require('convict-format-with-validator')
 const authConfig = require('./auth')
 const storageConfig = require('./storage')
+const cacheConfig = require('./cache')
 
 convict.addFormats(convictFormatWithValidator)
 const milliseconds = 1000
@@ -123,6 +124,24 @@ config.set('approvedEmailDomains', config.get('approvedEmailDomains')
 
 config.validate({ allowed: 'strict' })
 
+const isDev = config.get('isDev')
+const isTest = config.get('env') === 'test'
+const useRedis = !(isTest || cacheConfig.host === undefined)
+
+cacheConfig.catboxOptions = useRedis
+  ? {
+      ...cacheConfig.catboxOptions,
+      tls: isDev ? undefined : { minVersion: 'TLSv1.2' }
+    }
+  : {}
+cacheConfig.catbox = useRedis ? require('@hapi/catbox-redis').Engine : require('@hapi/catbox-memory').Engine
+
+if (useRedis) {
+  console.info('Redis enabled. TTL:', cacheConfig.ttl)
+} else {
+  console.info('Using in-memory cache')
+}
+
 // Attach auth config
 const configWithAuth = config.getProperties()
 configWithAuth.authConfig = authConfig
@@ -133,10 +152,13 @@ module.exports = {
   getProperties: config.getProperties.bind(config),
   has: config.has.bind(config),
   validate: config.validate.bind(config),
-  isDev: config.get('isDev'),
+  isDev,
+  isTest,
   isProd: config.get('env') === 'production',
+  useRedis,
   authConfig,
   storageConfig,
+  cache: cacheConfig,
   cookieOptions: {
     ttl: process.env.COOKIE_TTL_IN_MILLIS ?? milliseconds * seconds * minutes * hours * daysPerYear,
     isSameSite: 'Lax',

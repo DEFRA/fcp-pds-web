@@ -37,6 +37,22 @@ const HEALTHCHECK_PATHS = {
   HEALTHZ: '/healthz'
 }
 
+const HOLDS_PATHS = {
+  ADD: '/payment-holds/add',
+  ADD_CONFIRM: '/payment-holds/add-confirm',
+  ADD_TYPE: '/payment-holds/add-type',
+  BULK: '/payment-holds/bulk',
+  BULK_LANDING: '/payment-holds/bulk-manage',
+  EDIT_TYPE: '/payment-holds/edit-type',
+  MANAGE: '/payment-holds/manage',
+  REMOVE: '/payment-holds/remove',
+  REMOVE_CONFIRM: '/payment-holds/remove-confirm',
+  REMOVE_TYPE: '/payment-holds/remove-type',
+  RESULTS: '/payment-holds/results',
+  SEARCH: '/payment-holds/search',
+  TYPES: '/payment-holds/types'
+}
+
 const HOME_PATHS = {
   HOME: '/'
 }
@@ -71,6 +87,7 @@ module.exports = {
   CLOSURE_PATHS,
   COOKIES_PATHS,
   HEALTHCHECK_PATHS,
+  HOLDS_PATHS,
   HOME_PATHS,
   METRICS_PATHS,
   PRIVACY_PATHS,

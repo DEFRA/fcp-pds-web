@@ -7,6 +7,7 @@ const {
 } = require('../../../constants/validation-errors')
 
 const FRN_ERRORS = {
+  'any.required': INVALID_FRN_ERROR,
   'number.base': FRN_NOT_A_NUMBER_ERROR,
   'number.integer': FRN_NOT_A_NUMBER_ERROR,
   'number.min': FRN_BETWEEN_ERROR,

@@ -135,7 +135,7 @@ describe('Payment holds routes', () => {
     test('shows a validation error for an invalid FRN', async () => {
       const res = await postForm(HOLDS_PATHS.RESULTS, { frn: '123' }, HOLDS_PATHS.SEARCH)
       expect(res.statusCode).toBe(400)
-      expect(getErrors(res)).toEqual(['FRN is too short. Enter a 10-digit FRN'])
+      expect(getErrors(res)).toEqual(['FRN must be between 1000000000 and 9999999999'])
     })
 
     test('lists open holds only', async () => {
@@ -186,7 +186,7 @@ describe('Payment holds routes', () => {
     test('shows validation errors on the add page', async () => {
       const res = await postForm(HOLDS_PATHS.ADD_CONFIRM, { frn: '12' })
       expect(res.statusCode).toBe(400)
-      expect(getErrors(res)).toEqual(expect.arrayContaining(['FRN is too short. Enter a 10-digit FRN']))
+      expect(getErrors(res)).toEqual(expect.arrayContaining(['FRN must be between 1000000000 and 9999999999']))
     })
 
     test('creates the hold and redirects to manage', async () => {

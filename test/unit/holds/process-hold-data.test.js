@@ -10,8 +10,8 @@ describe('processHoldData', () => {
   })
 
   test.each([
-    ['too short', '123', 'FRN is too short. Enter a 10-digit FRN'],
-    ['too long', '12345678901', 'FRN is too long. Enter a 10-digit FRN'],
+    ['too short', '123', 'FRN must be between 1000000000 and 9999999999'],
+    ['too long', '12345678901', 'FRN must be between 1000000000 and 9999999999'],
     ['not a number', 'ABCDEFGHIJ', 'FRN must only include numbers'],
     ['empty', '', 'FRN must only include numbers']
   ])('returns a validation error when an FRN is %s', async (_, frn, message) => {

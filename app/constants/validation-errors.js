@@ -1,4 +1,4 @@
-const { MIN_SEQUENCE_NUMBER, MAX_SEQUENCE_NUMBER_CS, MAX_SEQUENCE_NUMBER } = require('./min-max-values')
+const { MIN_FRN, MAX_FRN, MIN_SEQUENCE_NUMBER, MAX_SEQUENCE_NUMBER_CS, MAX_SEQUENCE_NUMBER } = require('./min-max-values')
 const { CLOSURE_MAX_MEGA_BYTES, HOLD_MAX_MEGA_BYTES } = require('./payload-sizes')
 
 module.exports = {
@@ -10,10 +10,8 @@ module.exports = {
   BULK_HOLD_TYPE_ERROR: 'An error has occurred. Return to the manage payment holds in bulk page',
   FILE_READ_ERROR: 'An error occurred whilst reading the file',
   FILE_TOO_LARGE_ERROR: `The uploaded file is too large. Please upload a file smaller than ${CLOSURE_MAX_MEGA_BYTES} MB.`,
+  FRN_BETWEEN_ERROR: `FRN must be between ${MIN_FRN} and ${MAX_FRN}`,
   FRN_NOT_A_NUMBER_ERROR: 'FRN must only include numbers',
-  FRN_REQUIRED_ERROR: 'Enter an FRN',
-  FRN_TOO_LONG_ERROR: 'FRN is too long. Enter a 10-digit FRN',
-  FRN_TOO_SHORT_ERROR: 'FRN is too short. Enter a 10-digit FRN',
   HOLD_FILE_TOO_LARGE_ERROR: `The uploaded file is too large. Upload a file smaller than ${HOLD_MAX_MEGA_BYTES} MB`,
   HOLD_TYPE_NAME_LENGTH_ERROR: 'Hold type name must be 60 characters or fewer',
   HOLD_TYPE_NAME_REQUIRED_ERROR: 'Provide a hold type name',

@@ -10,9 +10,13 @@ describe('holds schemas', () => {
 
     test('rejects an invalid FRN and missing category', () => {
       expect(messages(hold.validate({ frn: '123' }, { abortEarly: false }))).toEqual([
-        'FRN is too short. Enter a 10-digit FRN',
+        'FRN must be between 1000000000 and 9999999999',
         'Choose a hold category'
       ])
+    })
+
+    test('rejects a missing FRN', () => {
+      expect(messages(hold.validate({ holdCategoryId: '3' }))).toEqual(['Enter a 10-digit FRN'])
     })
   })
 
@@ -22,7 +26,7 @@ describe('holds schemas', () => {
     })
 
     test('rejects an invalid FRN', () => {
-      expect(messages(holdSearch.validate({ frn: '12' }))).toEqual(['FRN is too short. Enter a 10-digit FRN'])
+      expect(messages(holdSearch.validate({ frn: '12' }))).toEqual(['FRN must be between 1000000000 and 9999999999'])
     })
   })
 

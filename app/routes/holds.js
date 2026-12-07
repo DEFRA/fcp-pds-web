@@ -18,7 +18,7 @@ const { HOLDS_DEFAULT_PER_PAGE } = require('../constants/holds-per-page-options'
 const { BAD_REQUEST } = require('../constants/http-status-codes')
 const mandatoryHoldTypes = require('../constants/mandatory-hold-types')
 const { HOLDS_PATHS } = require('../constants/paths')
-const { MAX_BYTES } = require('../constants/payload-sizes')
+const { HOLD_MAX_BYTES } = require('../constants/payload-sizes')
 const { PAYMENT_HOLDS_LINKS } = require('../constants/section-links')
 const { HOLDS_VIEWS } = require('../constants/views')
 const { addHoldType, bulkHold, editHoldType, hold, holdResultsQuery, holdSearch } = require('./schemas/holds')
@@ -266,7 +266,7 @@ const bulkRoutes = [
         output: 'file',
         parse: true,
         allow: 'multipart/form-data',
-        maxBytes: MAX_BYTES,
+        maxBytes: HOLD_MAX_BYTES,
         multipart: true,
         failAction: handleBulkHoldError
       },

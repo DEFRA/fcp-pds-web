@@ -7,7 +7,7 @@ const { createServer } = require('../../../../app/server')
 const { applicationAdmin, holdViewer } = require('../../../../app/auth/permissions')
 const { getProcessingData, postProcessing } = require('../../../../app/api')
 const { HOLDS_PATHS } = require('../../../../app/constants/paths')
-const { MAX_BYTES } = require('../../../../app/constants/payload-sizes')
+const { HOLD_MAX_BYTES } = require('../../../../app/constants/payload-sizes')
 const { PAYMENT_HOLDS_LINKS } = require('../../../../app/constants/section-links')
 const getCrumbs = require('../../../helpers/get-crumbs')
 const { testPageAccess } = require('../../../helpers/test-page-access')
@@ -329,7 +329,7 @@ describe('Payment holds routes', () => {
     })
 
     test('shows an error when the file is too large', async () => {
-      const res = await upload({ type: 'add', selectScheme: SFI, holdCategoryId: 1 }, 'a'.repeat(MAX_BYTES + 1))
+      const res = await upload({ type: 'add', selectScheme: SFI, holdCategoryId: 1 }, 'a'.repeat(HOLD_MAX_BYTES + 1))
       expect(res.statusCode).toBe(400)
       expect(getErrors(res)).toEqual(['The uploaded file is too large. Upload a file smaller than 1 MB'])
     })

@@ -1,5 +1,5 @@
 const { MIN_SEQUENCE_NUMBER, MAX_SEQUENCE_NUMBER_CS, MAX_SEQUENCE_NUMBER } = require('./min-max-values')
-const { CLOSURE_MAX_MEGA_BYTES, MAX_MEGA_BYTES } = require('./payload-sizes')
+const { CLOSURE_MAX_MEGA_BYTES, HOLD_MAX_MEGA_BYTES } = require('./payload-sizes')
 
 module.exports = {
   BULK_UPLOAD_ERROR: 'An error occurred whilst processing the bulk upload',
@@ -14,7 +14,7 @@ module.exports = {
   FRN_REQUIRED_ERROR: 'Enter an FRN',
   FRN_TOO_LONG_ERROR: 'FRN is too long. Enter a 10-digit FRN',
   FRN_TOO_SHORT_ERROR: 'FRN is too short. Enter a 10-digit FRN',
-  HOLD_FILE_TOO_LARGE_ERROR: `The uploaded file is too large. Upload a file smaller than ${MAX_MEGA_BYTES} MB`,
+  HOLD_FILE_TOO_LARGE_ERROR: `The uploaded file is too large. Upload a file smaller than ${HOLD_MAX_MEGA_BYTES} MB`,
   HOLD_TYPE_NAME_LENGTH_ERROR: 'Hold type name must be 60 characters or fewer',
   HOLD_TYPE_NAME_REQUIRED_ERROR: 'Provide a hold type name',
   HOLD_TYPE_NAME_RESERVED_ERROR: 'This hold type name is reserved and cannot be used',

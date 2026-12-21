@@ -10,24 +10,45 @@ const {
   IRREGULAR_TEXT
 } = require('../../constants/request-editor/debt-types')
 
-function viewModel (schemes, payload, error) {
+const DEBT_DISCOVERED_KEY = 'debt-discovered'
+const DEBT_TYPE_KEY = 'debtType'
+const STANDARD_WIDTH_CLASS = 'govuk-input--width-10'
+const STANDARD_LABEL_CLASS = 'govuk-label--s'
+
+const buildErrorMessages = (error) => {
   const errorMessages = {}
 
-  if (error) {
-    for (const x of error.details) {
-      errorMessages[x.context.key] = x.message
-    }
-
-    errorMessages.summary = error.details.map(x => {
-      return {
-        text: x.message,
-        href: `#${x.context.key}`
-      }
-    })
-
-    errorMessages.debtDate = Object.entries(errorMessages).filter(x => x[0].startsWith('debt-discovered') || x[0] === 'date').map(x => x[1]).join(' ')
+  if (!error) {
+    return errorMessages
   }
 
+  for (const x of error.details) {
+    errorMessages[x.context.key] = x.message
+  }
+
+  errorMessages.summary = error.details.map(x => ({
+    text: x.message,
+    href: `#${x.context.key}`
+  }))
+
+  errorMessages.debtDate = Object.entries(errorMessages)
+    .filter(([key]) => key.startsWith(DEBT_DISCOVERED_KEY) || key === 'date')
+    .map(([, message]) => message)
+    .join(' ')
+
+  return errorMessages
+}
+
+const toErrorMessage = (errorMessages, key) => {
+  return errorMessages[key] ? { text: errorMessages[key] } : ''
+}
+
+const dateInputClasses = (errorMessages, key, width) => {
+  const classes = `govuk-input--width-${width}`
+  return errorMessages[key] ? `${classes} govuk-input--error` : classes
+}
+
+const buildScheme = (schemes, payload, errorMessages) => {
   const schemeItems = [{
     value: '',
     text: 'Select a scheme',
@@ -38,131 +59,129 @@ function viewModel (schemes, payload, error) {
     selected: getObjectKeyEquals(payload, 'scheme', x)
   })))
 
-  const scheme = {
-    classes: 'govuk-input--width-10',
+  return {
+    classes: STANDARD_WIDTH_CLASS,
     id: 'scheme',
     name: 'scheme',
     label: {
       text: 'Scheme',
-      classes: 'govuk-label--s'
+      classes: STANDARD_LABEL_CLASS
     },
-    items: schemeItems
+    items: schemeItems,
+    errorMessage: toErrorMessage(errorMessages, 'scheme')
   }
+}
 
-  scheme.errorMessage = errorMessages?.scheme ? { text: errorMessages.scheme } : ''
+const buildFrn = (payload, errorMessages) => ({
+  label: {
+    text: 'FRN (Firm Reference Number)',
+    classes: STANDARD_LABEL_CLASS
+  },
+  classes: STANDARD_WIDTH_CLASS,
+  id: 'frn',
+  name: 'frn',
+  value: getObjectKey(payload, 'frn'),
+  errorMessage: toErrorMessage(errorMessages, 'frn')
+})
 
-  const frn = {
-    label: {
-      text: 'FRN (Firm Reference Number)',
-      classes: 'govuk-label--s'
+const buildApplicationIdentifier = (payload, errorMessages) => ({
+  label: {
+    text: 'Agreement / claim number',
+    classes: STANDARD_LABEL_CLASS
+  },
+  hint: {
+    text: 'For example, SIP000000000001 or 12345678'
+  },
+  classes: STANDARD_WIDTH_CLASS,
+  id: 'applicationIdentifier',
+  name: 'applicationIdentifier',
+  value: getObjectKey(payload, 'applicationIdentifier'),
+  errorMessage: toErrorMessage(errorMessages, 'applicationIdentifier')
+})
+
+const buildNet = (payload, errorMessages) => ({
+  prefix: {
+    text: '£'
+  },
+  label: {
+    text: 'Net value',
+    classes: STANDARD_LABEL_CLASS
+  },
+  classes: STANDARD_WIDTH_CLASS,
+  id: 'net',
+  name: 'net',
+  value: getObjectKey(payload, 'net'),
+  errorMessage: toErrorMessage(errorMessages, 'net')
+})
+
+const buildDebtType = (payload, errorMessages) => ({
+  classes: 'govuk-radios--small',
+  name: DEBT_TYPE_KEY,
+  fieldset: {
+    legend: {
+      text: 'Debt type',
+      classes: 'govuk-fieldset__legend--s'
+    }
+  },
+  items: [
+    {
+      text: ADMINISTRATIVE_TEXT,
+      value: ADMINISTRATIVE,
+      checked: getObjectKeyEquals(payload, DEBT_TYPE_KEY, ADMINISTRATIVE)
     },
-    classes: 'govuk-input--width-10',
-    id: 'frn',
-    name: 'frn',
-    value: getObjectKey(payload, 'frn')
-  }
+    {
+      text: IRREGULAR_TEXT,
+      value: IRREGULAR,
+      checked: getObjectKeyEquals(payload, DEBT_TYPE_KEY, IRREGULAR)
+    }
+  ],
+  errorMessage: toErrorMessage(errorMessages, DEBT_TYPE_KEY)
+})
 
-  frn.errorMessage = errorMessages?.frn ? { text: errorMessages.frn } : ''
-
-  const applicationIdentifier = {
-    label: {
-      text: 'Agreement / claim number',
-      classes: 'govuk-label--s'
+const buildDebtDate = (payload, errorMessages) => ({
+  id: DEBT_DISCOVERED_KEY,
+  namePrefix: DEBT_DISCOVERED_KEY,
+  fieldset: {
+    legend: {
+      text: 'Date debt discovered',
+      classes: 'govuk-fieldset__legend--s'
+    }
+  },
+  hint: {
+    text: 'For example, 27 11 2023'
+  },
+  items: [
+    {
+      classes: dateInputClasses(errorMessages, `${DEBT_DISCOVERED_KEY}-day`, 2),
+      name: 'day',
+      value: getObjectKey(payload, `${DEBT_DISCOVERED_KEY}-day`)
     },
-    hint: {
-      text: 'For example, SIP000000000001 or 12345678'
+    {
+      classes: dateInputClasses(errorMessages, `${DEBT_DISCOVERED_KEY}-month`, 2),
+      name: 'month',
+      value: getObjectKey(payload, `${DEBT_DISCOVERED_KEY}-month`)
     },
-    classes: 'govuk-input--width-10',
-    id: 'applicationIdentifier',
-    name: 'applicationIdentifier',
-    value: getObjectKey(payload, 'applicationIdentifier')
-  }
+    {
+      classes: dateInputClasses(errorMessages, `${DEBT_DISCOVERED_KEY}-year`, 4),
+      name: 'year',
+      value: getObjectKey(payload, `${DEBT_DISCOVERED_KEY}-year`)
+    }
+  ],
+  errorMessage: toErrorMessage(errorMessages, 'debtDate')
+})
 
-  applicationIdentifier.errorMessage = errorMessages?.applicationIdentifier ? { text: errorMessages.applicationIdentifier } : ''
-
-  const net = {
-    prefix: {
-      text: '£'
-    },
-    label: {
-      text: 'Net value',
-      classes: 'govuk-label--s'
-    },
-    classes: 'govuk-input--width-10',
-    id: 'net',
-    name: 'net',
-    value: getObjectKey(payload, 'net')
-  }
-
-  net.errorMessage = errorMessages?.net ? { text: errorMessages.net } : ''
-
-  const debtType = {
-    classes: 'govuk-radios--small',
-    name: 'debtType',
-    fieldset: {
-      legend: {
-        text: 'Debt type',
-        classes: 'govuk-fieldset__legend--s'
-      }
-    },
-    items: [
-      {
-        text: ADMINISTRATIVE_TEXT,
-        value: ADMINISTRATIVE,
-        checked: getObjectKeyEquals(payload, 'debtType', ADMINISTRATIVE)
-      },
-      {
-        text: IRREGULAR_TEXT,
-        value: IRREGULAR,
-        checked: getObjectKeyEquals(payload, 'debtType', IRREGULAR)
-      }
-    ]
-  }
-
-  debtType.errorMessage = errorMessages?.debtType ? { text: errorMessages.debtType } : ''
-
-  const debtDate = {
-    id: 'debt-discovered',
-    namePrefix: 'debt-discovered',
-    fieldset: {
-      legend: {
-        text: 'Date debt discovered',
-        classes: 'govuk-fieldset__legend--s'
-      }
-    },
-    hint: {
-      text: 'For example, 27 11 2023'
-    },
-    items: [
-      {
-        classes: errorMessages?.['debt-discovered-day'] ? 'govuk-input--width-2 govuk-input--error' : 'govuk-input--width-2',
-        name: 'day',
-        value: getObjectKey(payload, 'debt-discovered-day')
-      },
-      {
-        classes: errorMessages?.['debt-discovered-month'] ? 'govuk-input--width-2 govuk-input--error' : 'govuk-input--width-2',
-        name: 'month',
-        value: getObjectKey(payload, 'debt-discovered-month')
-      },
-      {
-        classes: errorMessages?.['debt-discovered-year'] ? 'govuk-input--width-4 govuk-input--error' : 'govuk-input--width-4',
-        name: 'year',
-        value: getObjectKey(payload, 'debt-discovered-year')
-      }
-    ]
-  }
-
-  debtDate.errorMessage = errorMessages?.debtDate ? { text: errorMessages.debtDate } : ''
+function viewModel (schemes, payload, error) {
+  const errorMessages = buildErrorMessages(error)
 
   this.model = {
     schemes,
     components: {
-      scheme,
-      frn,
-      applicationIdentifier,
-      net,
-      debtType,
-      debtDate
+      scheme: buildScheme(schemes, payload, errorMessages),
+      frn: buildFrn(payload, errorMessages),
+      applicationIdentifier: buildApplicationIdentifier(payload, errorMessages),
+      net: buildNet(payload, errorMessages),
+      debtType: buildDebtType(payload, errorMessages),
+      debtDate: buildDebtDate(payload, errorMessages)
     },
     errorSummary: errorMessages.summary
   }

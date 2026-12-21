@@ -22,6 +22,7 @@ module.exports = {
   EMAIL_DOMAIN_NOT_ALLOWED: 'The email address is not allowed. Please contact the Payment & Document Services team if you believe this is a mistake.',
   FILE_TOO_LARGE_ERROR: `The uploaded file is too large. Please upload a file smaller than ${CLOSURE_MAX_MEGA_BYTES} MB.`,
   FRN_BETWEEN_STUB_ERROR: `FRN must be between ${MIN_FRN} and`,
+  FRN_NOT_NUMERIC_ERROR: 'The FRN must be a number',
   INVALID_ACTION_ERROR: 'Enter a valid action',
   INVALID_AGREEMENT_ERROR: 'Enter a valid agreement number',
   INVALID_AGREEMENT_OR_CLAIM_ERROR: 'Enter a valid agreement or claim number',

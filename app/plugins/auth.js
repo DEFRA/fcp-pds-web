@@ -4,7 +4,7 @@ const auth = require('../auth')
 
 const SESSION_AUTH = 'session-auth'
 
-const validateSession = async (request, session) => {
+const validateSession = async (_request, session) => {
   if (session?.account) {
     return { valid: true, credentials: session }
   }

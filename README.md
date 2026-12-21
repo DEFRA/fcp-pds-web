@@ -89,7 +89,6 @@ npm run start:watch
 
 This will:
 - Run webpack in watch mode (rebuilds CSS/images on change)
-- Run nodemon (restarts app on file changes)
 - Serve on `http://localhost:3023`
 
 ### Development Scripts
@@ -100,9 +99,6 @@ npm run build
 
 # Watch mode (rebuild on file changes)
 npm run build:watch
-
-# Start server with debug port
-npm run start:debug
 
 # Run tests
 npm test

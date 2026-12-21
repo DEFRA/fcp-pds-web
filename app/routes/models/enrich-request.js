@@ -8,42 +8,46 @@ const {
   IRREGULAR_TEXT
 } = require('../../constants/request-editor/debt-types')
 
-function viewModel (payload, error) {
-  const errorMessage = { }
+const DATE_PART_LABELS = new Set(['day', 'month', 'year'])
+const DATE_HREF = '#debt-discovered-date-day'
+
+const getDateText = (msg) => {
+  if (msg.includes('cannot be after')) {
+    return msg
+  }
+  return DATE_IN_FUTURE_ERROR
+}
+
+const setDateError = (detail, errorMessage, text, href) => {
+  detail.href = href
+  detail.text = text
+  errorMessage['date-error'] = { text }
+}
+
+const handleDetail = (detail, errorMessage) => {
+  const label = detail.context.label
+  detail.text = detail.message
+  errorMessage[label] = 'govuk-input--error'
+
+  if (DATE_PART_LABELS.has(label)) {
+    setDateError(detail, errorMessage, INVALID_DATE_ERROR, `#debt-discovered-date-${label}`)
+  } else if (label === 'date') {
+    setDateError(detail, errorMessage, getDateText(detail.message), DATE_HREF)
+  } else if (label === 'date-not-leap-year') {
+    setDateError(detail, errorMessage, NOT_A_LEAP_YEAR_ERROR, DATE_HREF)
+  } else {
+    detail.href = `#${label}`
+    detail.text = INVALID_DEBT_TYPE_ERROR
+    errorMessage['radio-error'] = { text: INVALID_DEBT_TYPE_ERROR }
+  }
+}
+
+const buildErrorMessage = (payload, error) => {
+  const errorMessage = {}
 
   if (error) {
     for (const detail of error.details) {
-      detail.text = detail.message
-      errorMessage[detail.context.label] = 'govuk-input--error'
-      if (detail.context.label === 'day' ||
-        detail.context.label === 'month' ||
-        detail.context.label === 'year') {
-        detail.href = `#debt-discovered-date-${detail.context.label}`
-        errorMessage['date-error'] = {
-          text: INVALID_DATE_ERROR
-        }
-      } else if (detail.context.label === 'date') {
-        const text = getDateText(detail.message)
-        detail.href = '#debt-discovered-date-day'
-        detail.text = text
-        errorMessage['date-error'] = {
-          text
-        }
-      } else if (detail.context.label === 'date-not-leap-year') {
-        const text = NOT_A_LEAP_YEAR_ERROR
-        detail.href = '#debt-discovered-date-day'
-        detail.text = text
-        errorMessage['date-error'] = {
-          text
-        }
-      } else {
-        const text = INVALID_DEBT_TYPE_ERROR
-        detail.href = `#${detail.context.label}`
-        detail.text = text
-        errorMessage['radio-error'] = {
-          text
-        }
-      }
+      handleDetail(detail, errorMessage)
     }
   }
 
@@ -56,70 +60,69 @@ function viewModel (payload, error) {
     }
   }
 
-  this.model = {
-    errorMessage: errorMessage.summary,
-    radio: {
-      id: 'debt-type',
-      name: 'debt-type',
-      classes: 'govuk-radios--small',
-      fieldset: {
-        legend: {
-          text: 'Debt type',
-          classes: 'govuk-label'
-        }
-      },
-      items: [
-        {
-          text: ADMINISTRATIVE_TEXT,
-          value: ADMINISTRATIVE,
-          checked: getObjectKeyEquals(payload, 'debt-type', ADMINISTRATIVE)
-        },
-        {
-          text: IRREGULAR_TEXT,
-          value: IRREGULAR,
-          checked: getObjectKeyEquals(payload, 'debt-type', IRREGULAR)
-        }
-      ],
-      errorMessage: errorMessage['radio-error']
-    },
-    date: {
-      id: 'debt-discovered-date',
-      fieldset: {
-        legend: {
-          text: 'Debt date discovered',
-          classes: 'govuk-fieldset__legend'
-        }
-      },
-      hint: {
-        text: 'For example, 27 11 2023'
-      },
-      errorMessage: errorMessage['date-error'],
-      items: [
-        {
-          classes: `govuk-input--width-2 ${errorMessage.day}`,
-          name: 'day',
-          value: payload ? payload.day : ''
-        },
-        {
-          classes: `govuk-input--width-2 ${errorMessage.month}`,
-          name: 'month',
-          value: payload ? payload.month : ''
-        },
-        {
-          classes: `govuk-input--width-4 ${errorMessage.year}`,
-          name: 'year',
-          value: payload ? payload.year : ''
-        }
-      ]
-    }
-  }
+  return errorMessage
 }
 
-const getDateText = (msg) => {
-  if (msg.includes('cannot be after')) {
-    return msg
+const getPayloadValue = (payload, key) => payload ? payload[key] : ''
+
+const buildRadio = (payload, errorMessage) => ({
+  id: 'debt-type',
+  name: 'debt-type',
+  classes: 'govuk-radios--small',
+  fieldset: {
+    legend: {
+      text: 'Debt type',
+      classes: 'govuk-label'
+    }
+  },
+  items: [
+    {
+      text: ADMINISTRATIVE_TEXT,
+      value: ADMINISTRATIVE,
+      checked: getObjectKeyEquals(payload, 'debt-type', ADMINISTRATIVE)
+    },
+    {
+      text: IRREGULAR_TEXT,
+      value: IRREGULAR,
+      checked: getObjectKeyEquals(payload, 'debt-type', IRREGULAR)
+    }
+  ],
+  errorMessage: errorMessage['radio-error']
+})
+
+const buildDateItem = (payload, errorMessage, name, width) => ({
+  classes: `govuk-input--width-${width} ${errorMessage[name]}`,
+  name,
+  value: getPayloadValue(payload, name)
+})
+
+const buildDate = (payload, errorMessage) => ({
+  id: 'debt-discovered-date',
+  fieldset: {
+    legend: {
+      text: 'Debt date discovered',
+      classes: 'govuk-fieldset__legend'
+    }
+  },
+  hint: {
+    text: 'For example, 27 11 2023'
+  },
+  errorMessage: errorMessage['date-error'],
+  items: [
+    buildDateItem(payload, errorMessage, 'day', 2),
+    buildDateItem(payload, errorMessage, 'month', 2),
+    buildDateItem(payload, errorMessage, 'year', 4)
+  ]
+})
+
+function viewModel (payload, error) {
+  const errorMessage = buildErrorMessage(payload, error)
+
+  this.model = {
+    errorMessage: errorMessage.summary,
+    radio: buildRadio(payload, errorMessage),
+    date: buildDate(payload, errorMessage)
   }
-  return DATE_IN_FUTURE_ERROR
 }
 
 module.exports = viewModel

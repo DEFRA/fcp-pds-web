@@ -1,3 +1,4 @@
+const { MAX_DAY_IN_LEAP_MONTH } = require('../constants/min-max-values')
 const dateSchema = require('../routes/schemas/request-editor/date')
 const { formatDate } = require('./format-date')
 
@@ -15,7 +16,7 @@ const validateDate = async (payload, received) => {
   }
 
   if (payload?.day === '29' && payload?.month === '02') {
-    const isLeap = new Date(payload?.year, 1, 29).getDate() === 29
+    const isLeap = new Date(payload?.year, 1, MAX_DAY_IN_LEAP_MONTH).getDate() === MAX_DAY_IN_LEAP_MONTH
     if (!isLeap) {
       return {
         details: [{

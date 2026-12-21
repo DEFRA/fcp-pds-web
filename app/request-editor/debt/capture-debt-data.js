@@ -18,14 +18,14 @@ const captureDebtData = async (request) => {
   const transaction = await db.transaction()
   try {
     const debtData = {
-      paymentRequestId: undefined,
+      paymentRequestId: null,
       schemeId,
       frn,
       reference: applicationIdentifier,
       netValue,
       debtType,
       recoveryDate,
-      attachedDate: undefined,
+      attachedDate: null,
       createdDate: new Date(),
       createdBy: username,
       createdById: userId

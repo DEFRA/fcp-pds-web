@@ -1,19 +1,24 @@
 const config = require('../config').storageConfig
 const { getPayEventStoreContainerClient, getPayInjectionContainerClient, getDocContainerClient, getRetentionContainerClient } = require('./blob-service')
 
+const DOC_SOURCE = 'doc'
+const PAY_EVENT_STORE_SOURCE = 'pay-event-store'
+const PAY_INJECTION_SOURCE = 'pay-injection'
+const RETENTION_SOURCE = 'pds-data-retention'
+
 const clientGetters = {
-  doc: getDocContainerClient,
-  'pay-event-store': getPayEventStoreContainerClient,
-  'pay-injection': getPayInjectionContainerClient,
-  'pds-data-retention': getRetentionContainerClient
+  [DOC_SOURCE]: getDocContainerClient,
+  [PAY_EVENT_STORE_SOURCE]: getPayEventStoreContainerClient,
+  [PAY_INJECTION_SOURCE]: getPayInjectionContainerClient,
+  [RETENTION_SOURCE]: getRetentionContainerClient
 }
 
 const containers = {
-  [config.manualPaymentsContainer]: { name: config.manualPaymentsContainer, source: 'pay-injection', client: null, initialised: false },
-  [config.reportContainer]: { name: config.reportContainer, source: 'pay-event-store', client: null, initialised: false },
-  [config.dataRequestContainer]: { name: config.dataRequestContainer, source: 'pay-event-store', client: null, initialised: false },
-  [config.statementsContainer]: { name: config.statementsContainer, source: 'doc', client: null, initialised: false },
-  [config.retentionContainer]: { name: config.retentionContainer, source: 'pds-data-retention', client: null, initialised: false }
+  [config.manualPaymentsContainer]: { name: config.manualPaymentsContainer, source: PAY_INJECTION_SOURCE, client: null, initialised: false },
+  [config.reportContainer]: { name: config.reportContainer, source: PAY_EVENT_STORE_SOURCE, client: null, initialised: false },
+  [config.dataRequestContainer]: { name: config.dataRequestContainer, source: PAY_EVENT_STORE_SOURCE, client: null, initialised: false },
+  [config.statementsContainer]: { name: config.statementsContainer, source: DOC_SOURCE, client: null, initialised: false },
+  [config.retentionContainer]: { name: config.retentionContainer, source: RETENTION_SOURCE, client: null, initialised: false }
 }
 
 const getClient = async (container) => {

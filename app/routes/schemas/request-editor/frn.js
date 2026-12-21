@@ -1,11 +1,13 @@
 const Joi = require('joi')
+const { MIN_FRN, MAX_FRN } = require('../../../constants/min-max-values')
+const { INVALID_FRN_ERROR, FRN_NOT_NUMERIC_ERROR } = require('../../../constants/validation-errors')
 
 module.exports = {
-  frn: Joi.number().integer().min(1000000000).max(9999999999).required()
+  frn: Joi.number().integer().min(MIN_FRN).max(MAX_FRN).required()
     .messages({
-      'number.base': 'The FRN must be a number',
-      'number.min': 'The FRN must be 10 digits',
-      'number.max': 'The FRN must be 10 digits',
-      '*': 'Enter an FRN (Firm Reference Number)'
+      'number.base': FRN_NOT_NUMERIC_ERROR,
+      'number.min': INVALID_FRN_ERROR,
+      'number.max': INVALID_FRN_ERROR,
+      '*': INVALID_FRN_ERROR
     })
 }

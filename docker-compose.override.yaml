@@ -1,5 +1,7 @@
 # This override file should be used when running this service in isolation
-# to provide dependencies and expose ports for local testing
+# to provide dependencies and expose ports for local testing.
+# All ports are bound to loopback only. Do not publish ports on 0.0.0.0
+# and do not enable the Node inspector (--inspect) in this project.
 
 services:
   fcp-pds-web:
@@ -8,11 +10,10 @@ services:
     image: fcp-pds-web-development
     container_name: fcp-pds-web-development
     ports:
-      - "3023:3023"
-      - "9229:9229"
+      - "127.0.0.1:3023:3023"
     volumes:
       - ./app:/home/node/app
-      - ./package.json:/home/node/package.json
+      - ./package.json:/home/node/package.json:ro
     networks:
       - fcp-pds-web
     environment:
@@ -23,7 +24,7 @@ services:
 
   fcp-pds-web-postgres:
     ports:
-      - "5495:5432"
+      - "127.0.0.1:5495:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
@@ -31,9 +32,9 @@ services:
     volumes:
       - azurite_data:/data
     ports:
-      - "10170:10000"
-      - "10171:10001"
-      - "10172:10002"
+      - "127.0.0.1:10170:10000"
+      - "127.0.0.1:10171:10001"
+      - "127.0.0.1:10172:10002"
 
 networks:
   fcp-pds-web:

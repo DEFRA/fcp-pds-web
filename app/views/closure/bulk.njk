@@ -57,9 +57,6 @@
       {% endif %}
 
       <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
-      {%
-        set pdfDownloadLink = '/status-report/download?file-name=' ~ 'reports/DS1-Agreement closures - service design.pdf' | urlencode
-      %}
 
       <p class="govuk-body">
         Bulk adding new agreement closures allows the Payment Hub to manage data
@@ -68,7 +65,7 @@
       <p class="govuk-body">
         For guidance including how to format the csv file <a
           class="govuk-link"
-          href="{{ pdfDownloadLink }}"
+          href="/closure/DS1-Agreement%20closures%20-%20service%20design.pdf"
           target="_blank"
           rel="noopener noreferrer">download the agreement closure guide
           (PDF)</a>.

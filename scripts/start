@@ -47,7 +47,7 @@ if [ -z "${hostIps}" ]; then
   echo "Check that ports are written as 127.0.0.1:HOST:CONTAINER and that your Docker Compose version prints host_ip."
   exit 1
 fi
-if echo "${hostIps}" | grep -vq '127.0.0.1'; then
+if echo "${hostIps}" | grep -Evq 'host_ip: *"?127\.0\.0\.1"?$'; then
   echo "ERROR: A published port is not bound to 127.0.0.1. Prefix it with 127.0.0.1: in the compose files."
   exit 1
 fi

@@ -18,7 +18,8 @@ const containers = {
   [config.reportContainer]: { name: config.reportContainer, source: PAY_EVENT_STORE_SOURCE, client: null, initialised: false },
   [config.dataRequestContainer]: { name: config.dataRequestContainer, source: PAY_EVENT_STORE_SOURCE, client: null, initialised: false },
   [config.statementsContainer]: { name: config.statementsContainer, source: DOC_SOURCE, client: null, initialised: false },
-  [config.retentionContainer]: { name: config.retentionContainer, source: RETENTION_SOURCE, client: null, initialised: false }
+  [config.retentionContainer]: { name: config.retentionContainer, source: RETENTION_SOURCE, client: null, initialised: false },
+  [config.documentationContainer]: { name: config.documentationContainer, source: PAY_EVENT_STORE_SOURCE, client: null, initialised: false }
 }
 
 const getClient = async (container) => {

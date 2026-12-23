@@ -40,8 +40,8 @@ Optional:
 # Build the Docker image
 docker compose build
 
-# Start the service
-docker compose up
+# Start shared Azurite, apply the database migrations, and run PDS Web
+./scripts/start
 ```
 
 The service will be available at `http://localhost:3023`
@@ -64,6 +64,18 @@ Visit `http://localhost:3023/` to see the home page with service cards:
 - **Request Editor**: Links to request-editor (port 3008)
 
 ## Local Development
+
+### Shared Azurite
+
+PDS Web, Pay Web and Pay Core start the same local Azurite Docker Compose project. Restarting or stopping either web app does not stop Azurite. Tests use their own emulators.
+
+In Storage Explorer, attach a **Blob Container** endpoint using `http://127.0.0.1:10070/devstoreaccount1` with the Azurite development account credentials. `10071` is Queue and `10072` is Table. Retention, injection and statement storage use separate emulators.
+
+The PDS Web start script creates the empty `documentation` container if it is missing. To use the closure guide locally, upload `DS1-Agreement closures - service design.pdf` to the root of that container.
+
+On the first start after upgrading, the launcher may report an old Azurite container still running. Copy out any blobs you want to keep, run `docker stop <reported-container-name>`, then start again and upload the blobs to the new endpoint. Old data is not migrated automatically.
+
+To stop only the shared emulator, run `docker compose -f docker-compose.azurite.yaml down`. Its named Blob volume survives this command; `down -v` deletes it. Queue and Table data is temporary. None of these commands affect deployed Azure storage.
 
 ### Prerequisites for Local Dev
 

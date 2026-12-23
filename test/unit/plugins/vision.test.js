@@ -1,7 +1,11 @@
+jest.mock('chokidar', () => ({
+  watch: jest.fn(() => ({ on: jest.fn(), close: jest.fn() }))
+}), { virtual: true })
+
 jest.mock('../../../app/config', () => ({
   isDev: false,
   get: jest.fn(setting => ({
-    googleAnalyticsMeasurementId: 'G-TEST12345',
+    googleTagManagerContainerId: 'GTM-TEST1234',
     analyticsEnabled: true,
     analyticsAlwaysTrack: false
   })[setting])
@@ -43,8 +47,8 @@ describe('vision plugin', () => {
       expect(visionPlugin.options.context).toBeDefined()
       expect(visionPlugin.options.context.appVersion).toBe(version)
       expect(visionPlugin.options.context.assetPath).toBe('/static')
-      expect(visionPlugin.options.context.googleAnalyticsMeasurementId).toBe('G-TEST12345')
-      expect(config.get).toHaveBeenCalledWith('googleAnalyticsMeasurementId')
+      expect(visionPlugin.options.context.googleTagManagerContainerId).toBe('GTM-TEST1234')
+      expect(config.get).toHaveBeenCalledWith('googleTagManagerContainerId')
       expect(visionPlugin.options.context.analyticsEnabled).toBe(true)
       expect(config.get).toHaveBeenCalledWith('analyticsEnabled')
       expect(visionPlugin.options.context.analyticsAlwaysTrack).toBe(false)

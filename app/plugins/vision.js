@@ -52,7 +52,7 @@ module.exports = {
     context: {
       appVersion: version,
       assetPath: '/static',
-      googleAnalyticsMeasurementId: config.get('googleAnalyticsMeasurementId'),
+      googleTagManagerContainerId: config.get('googleTagManagerContainerId'),
       analyticsEnabled: config.get('analyticsEnabled'),
       analyticsAlwaysTrack: config.get('analyticsAlwaysTrack'),
       govukAssetPath: '/assets',

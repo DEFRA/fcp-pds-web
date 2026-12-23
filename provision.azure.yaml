@@ -34,7 +34,10 @@ resources:
             - name: blobContributor  
         - name: manual
           roles:
-            - name: blobContributor                               
+            - name: blobContributor
+        - name: documentation
+          roles:
+            - name: blobContributor
       roles:
         - name: storageAccountContributor
     - name: doc

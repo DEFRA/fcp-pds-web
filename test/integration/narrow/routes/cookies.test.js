@@ -1,7 +1,7 @@
 jest.mock('../../../../app/config', () => {
   const config = jest.requireActual('../../../../app/config')
   const analyticsSettings = {
-    googleAnalyticsMeasurementId: 'G-5CZ5WF6BZS',
+    googleTagManagerContainerId: 'GTM-NL7G6CGR',
     analyticsEnabled: true,
     analyticsAlwaysTrack: false
   }
@@ -84,8 +84,9 @@ describe('cookies route', () => {
     const page = await server.inject({ method: 'GET', url: '/privacy', headers: { cookie } })
     expect(page.statusCode).toBe(200)
     if (analytics) {
-      expect(page.payload).toContain('https://www.googletagmanager.com/gtag/js?id=G-5CZ5WF6BZS')
-      expect(page.payload).toContain("gtag('config', 'G-5CZ5WF6BZS')")
+      expect(page.payload).toContain('https://www.googletagmanager.com/gtm.js?id=GTM-NL7G6CGR')
+      expect(page.payload).toContain("gtag('js', new Date())")
+      expect(page.payload).toContain('https://www.googletagmanager.com/ns.html?id=GTM-NL7G6CGR')
     } else {
       expect(page.payload).not.toContain('www.googletagmanager.com')
     }
@@ -127,7 +128,7 @@ describe('cookies route', () => {
     })
     const cookie = getPolicyCookie(accepted)
     const consentedPage = await server.inject({ method: 'GET', url: '/privacy', headers: { cookie } })
-    expect(consentedPage.payload).toContain('www.googletagmanager.com/gtag/js')
+    expect(consentedPage.payload).toContain('www.googletagmanager.com/gtm.js')
 
     const anonymousPage = await server.inject({ method: 'GET', url: '/privacy' })
     expect(anonymousPage.statusCode).toBe(200)
@@ -158,7 +159,7 @@ describe('cookies route', () => {
       const response = await server.inject({ method: 'GET', url: '/privacy' })
 
       expect(response.statusCode).toBe(200)
-      expect(response.payload.includes('www.googletagmanager.com/gtag/js')).toBe(withoutConsent)
+      expect(response.payload.includes('www.googletagmanager.com/gtm.js')).toBe(withoutConsent)
     })
 
     test.each([true, false])('preserves consent=%s and applies the configured tracking mode', async analytics => {
@@ -177,8 +178,9 @@ describe('cookies route', () => {
       const expected = analytics ? withConsent : withoutConsent
 
       expect(page.statusCode).toBe(200)
-      expect(page.payload.includes('www.googletagmanager.com/gtag/js')).toBe(expected)
-      expect(page.payload.includes("gtag('config', 'G-5CZ5WF6BZS')")).toBe(expected)
+      expect(page.payload.includes('www.googletagmanager.com/gtm.js')).toBe(expected)
+      expect(page.payload.includes("gtag('js', new Date())")).toBe(expected)
+      expect(page.payload.includes('ns.html?id=GTM-NL7G6CGR')).toBe(expected)
     })
   })
 })

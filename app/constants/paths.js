@@ -21,6 +21,7 @@ const CLOSURE_PATHS = {
   BULK: '/closure/bulk',
   EXISTS: '/closure/exists',
   EXTRACT: '/closure/extract',
+  GUIDE: '/closure/DS1-Agreement%20closures%20-%20service%20design.pdf',
   MANAGE: '/closure/manage',
   REMOVE: '/closure/remove',
   REMOVE_CONFIRM: '/closure/remove-confirm',

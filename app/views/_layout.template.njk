@@ -149,12 +149,14 @@
 {% endblock %}
 
 {% block bodyStart %}
-  {% if cookiesPolicy and not cookiesPolicy.confirmed %}
-    {% include "./cookies/_cookie-banner.njk" %}
+  {%
+    if analyticsEnabled and (analyticsAlwaysTrack or (cookiesPolicy and cookiesPolicy.analytics))
+  %}
+    {% include "./tag-manager/_body-content.njk" %}
   {% endif %}
 
-  {% if cookiesPolicy and cookiesPolicy.analytics %}
-    {% include "./tag-manager/_body-content.njk" %}
+  {% if cookiesPolicy and not cookiesPolicy.confirmed %}
+    {% include "./cookies/_cookie-banner.njk" %}
   {% endif %}
 {% endblock %}
 

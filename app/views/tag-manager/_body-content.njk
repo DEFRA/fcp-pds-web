@@ -1,5 +1,9 @@
-{% block bodyStart %}
-  {% if cookiesPolicy and not cookiesPolicy.confirmed %}
-    {% include "./cookies/_cookie-banner.njk" %}
-  {% endif %}
-{% endblock %}
+{% if googleTagManagerContainerId %}
+  <noscript>
+    <iframe
+      src="https://www.googletagmanager.com/ns.html?id={{ googleTagManagerContainerId }}"
+      height="0"
+      width="0"
+      style="display:none;visibility:hidden"></iframe>
+  </noscript>
+{% endif %}

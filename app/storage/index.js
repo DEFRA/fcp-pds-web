@@ -12,6 +12,7 @@ const {
 } = require('./doc-reports')
 
 const { getRetentionExtractDownloadStreamAndDeleteAfter } = require('./retention-extract')
+const { getDocumentationDownload } = require('./documentation')
 
 module.exports = {
   uploadManualPaymentFile,
@@ -21,5 +22,6 @@ module.exports = {
   getValidReportYearsByType,
   getReportsByYearAndType,
   getStatusReport,
-  getRetentionExtractDownloadStreamAndDeleteAfter
+  getRetentionExtractDownloadStreamAndDeleteAfter,
+  getDocumentationDownload
 }

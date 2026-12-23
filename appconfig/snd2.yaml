@@ -19,3 +19,5 @@ container:
   payAzureStorageAccountName: snd2ffcpayst2001
   docAzureStorageAccountName: snd2ffcdocst2001
   azureAppRegistrationRedirectUrl: authenticate
+  redisHostname: SNDFFCINFRD2001.redis.cache.windows.net
+  redisPort: 6380

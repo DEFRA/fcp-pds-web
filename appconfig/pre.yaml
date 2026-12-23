@@ -19,6 +19,8 @@ container:
   payAzureStorageAccountName: preffcpayst1001
   docAzureStorageAccountName: preffcdocst1001
   azureAppRegistrationRedirectUrl: authenticate
+  redisHostname: PREFFCINFRD1001.redis.cache.windows.net
+  redisPort: 6380
 
 secretProviderClass:
   azure:
@@ -29,6 +31,8 @@ secretProviderClass:
       - objectName: pre-fcp-pds-web-client-secret
         objectType: secret
       - objectName: pre-ffc-pay-cookie-password
+        objectType: secret
+      - objectName: pre-redisPassword
         objectType: secret
 
   secretObjects:
@@ -41,3 +45,5 @@ secretProviderClass:
           key: AZUREID_CLIENT_SECRET
         - objectName: pre-ffc-pay-cookie-password
           key: COOKIE_PASSWORD
+        - objectName: pre-redisPassword
+          key: REDIS_PASSWORD

@@ -7,6 +7,7 @@ services:
     container_name: fcp-pds-web
     depends_on:
       - fcp-pds-web-postgres
+      - fcp-pds-web-redis
       - ffc-pay-event-store-azurite
     cap_drop:
       - ALL
@@ -40,6 +41,8 @@ services:
       PAY_AZURE_STORAGE_ACCOUNT_NAME: ${PAY_AZURE_STORAGE_ACCOUNT_NAME:-devstoreaccount1}
       DOC_AZURE_STORAGE_ACCOUNT_NAME: ${DOC_AZURE_STORAGE_ACCOUNT_NAME:-devstoreaccount1}
       PDS_AZURE_STORAGE_ACCOUNT_NAME: ${PDS_AZURE_STORAGE_ACCOUNT_NAME:-devstoreaccount1}
+      REDIS_HOSTNAME: fcp-pds-web-redis
+      REDIS_PASSWORD: redis
       MESSAGE_QUEUE_HOST: ${MESSAGE_QUEUE_HOST}
       MESSAGE_QUEUE_USER: ${MESSAGE_QUEUE_USER}
       MESSAGE_QUEUE_PASSWORD: ${MESSAGE_QUEUE_PASSWORD}
@@ -62,6 +65,11 @@ services:
       POSTGRES_DB: fcp_pds_web
       POSTGRES_PASSWORD: ppp
       POSTGRES_USERNAME: postgres
+
+  fcp-pds-web-redis:
+    image: redis:6.2.7
+    security_opt:
+      - no-new-privileges:true
 
   ffc-pay-event-store-azurite:
     image: mcr.microsoft.com/azure-storage/azurite:3.35.0

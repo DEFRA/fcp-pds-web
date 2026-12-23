@@ -1,0 +1,136 @@
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+
+{%
+  macro holdSelectionRadios(holdCategorys, selectScheme, selectedHoldCategoryId, schemeError, holdCategoryError)
+%}
+  {% if holdCategorys and holdCategorys.length > 0 %}
+    <div
+      class="govuk-form-group{% if schemeError %} govuk-form-group--error{% endif %}">
+      <label
+        class="govuk-label"
+        for="selectScheme">
+        Scheme
+      </label>
+      <div
+        id="scheme-hint"
+        class="govuk-hint">
+        Select a scheme to view hold types
+      </div>
+      {% if schemeError %}
+        <p
+          id="selectScheme-error"
+          class="govuk-error-message">
+          <span class="govuk-visually-hidden">Error:</span> {{
+            schemeError.text
+          }}
+        </p>
+      {% endif %}
+      <select
+        class="govuk-select{% if schemeError %} govuk-select--error{% endif %}"
+        id="selectScheme"
+        name="selectScheme"
+        aria-describedby="scheme-hint{% if schemeError %} selectScheme-error{% endif %}">
+        <option
+          value=""
+          {% if not selectScheme %}selected{% endif %}>
+          Select a scheme
+        </option>
+        {% for category in holdCategorys %}
+          <option
+            value="{{ category.scheme.name }}"
+            {% if selectScheme == category.scheme.name %}selected{% endif %}>
+            {{ category.scheme.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div
+      class="govuk-inset-text"
+      id="hold-types-container">
+      <div
+        class="govuk-form-group{% if holdCategoryError %} govuk-form-group--error{% endif %}">
+        <label
+          class="govuk-label"
+          for="selectHoldCategoryId">
+          Hold type
+        </label>
+        <div
+          id="hold-hint"
+          class="govuk-hint">
+          Select the hold type
+        </div>
+        {% if holdCategoryError %}
+          <p
+            id="selectHoldCategoryId-error"
+            class="govuk-error-message">
+            <span class="govuk-visually-hidden">Error:</span> {{
+              holdCategoryError.text
+            }}
+          </p>
+        {% endif %}
+        <select
+          class="govuk-select{% if holdCategoryError %} govuk-select--error{% endif %}"
+          id="selectHoldCategoryId"
+          name="holdCategoryId"
+          aria-describedby="hold-hint{% if holdCategoryError %} selectHoldCategoryId-error{% endif %}">
+          <option
+            value=""
+            data-scheme-name="blank"
+            {% if not selectedHoldCategoryId %}selected{% endif %}>
+            Select a hold type
+          </option>
+          {% for category in holdCategorys %}
+            {% for item in category.radios %}
+              <option
+                value="{{ item.value }}"
+                data-scheme-name="{{ category.scheme.name }}"
+                {% if selectedHoldCategoryId == item.value %}
+                  selected
+                {% endif %}>
+                {{ item.text or item.label or item.name or item.value }}
+              </option>
+            {% endfor %}
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const selectScheme = document.getElementById('selectScheme')
+        const selectHoldCategoryId = document.getElementById('selectHoldCategoryId')
+        const holdTypesContainer = document.getElementById('hold-types-container')
+
+        function updateContainerVisibility() {
+          const val = selectScheme && selectScheme.value
+          const shouldHide = val === null || val === undefined || val === ''
+          holdTypesContainer.hidden = shouldHide
+        }
+
+        function filterSchemes() {
+          const selected = selectScheme.value
+          let firstVisible = null
+          for (let i = 0; i < selectHoldCategoryId.options.length; i++) {
+            const opt = selectHoldCategoryId.options[i]
+            const schemeName = opt.dataset.schemeName
+            if (opt.value === '' || selected === 'blank' || schemeName === selected) {
+              opt.hidden = false
+              opt.disabled = false
+              if (firstVisible === null) firstVisible = opt.value
+            } else {
+              opt.hidden = true
+              opt.disabled = true
+            }
+          }
+          if (firstVisible !== null) selectHoldCategoryId.value = firstVisible
+          updateContainerVisibility()
+        }
+
+        selectScheme.addEventListener('change', filterSchemes)
+
+        filterSchemes()
+      })
+    </script>
+  {% endif %}
+{% endmacro %}

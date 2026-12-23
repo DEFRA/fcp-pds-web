@@ -80,7 +80,7 @@ const getPaymentMetrics = async (period = 'ytd', schemeYear = null, month = null
     return {
       data: buildEmptyPaymentMetrics(),
       error: true,
-      message: 'Unable to load payment metrics. Please try again later.'
+      message: 'Unable to load payment metrics. Try again later'
     }
   }
 }

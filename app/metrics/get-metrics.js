@@ -57,7 +57,7 @@ const buildErrorResult = (serviceName, reason) => {
     data: emptyData,
     error: true,
     errorType,
-    message: `Unable to load ${serviceName} metrics. Please try again later.`,
+    message: `Unable to load ${serviceName} metrics. Try again later`,
     reason: reason?.message || 'Unknown error'
   }
 }

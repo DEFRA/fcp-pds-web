@@ -1,0 +1,30 @@
+{% extends '_layout.njk' %}
+
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "macros/unavailable.njk" import contentBlock %}
+
+{% set pageTitle = "Payment report unavailable" %}
+
+{% block pageTitle %}{{ pageTitle }} - {{ serviceName }}{% endblock %}
+
+{% block beforeContent %}
+  {{
+    govukBreadcrumbs({
+      items: [{
+        text: "Home",
+        href: "/"
+      },{
+        text: "Reports",
+        href: reportsUrl or "/download-report-list"
+      }, {
+        text: pageTitle
+      }]
+    })
+  }}
+{% endblock %}
+
+{% block content %}
+  {{
+    contentBlock(pageTitle, "The payment report is not currently available. Try again later")
+  }}
+{% endblock %}

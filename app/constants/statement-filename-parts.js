@@ -1,0 +1,23 @@
+module.exports = {
+  STATEMENT_FILENAME_PART_COUNT: 6,
+  STATEMENT_FILENAME_PARTS: {
+    PREFIX: 0,
+    DOCUMENT_TYPE: 1,
+    SCHEME: 2,
+    YEAR: 3,
+    FRN: 4,
+    TIMESTAMP: 5
+  },
+  STATEMENT_TIMESTAMP_PARTS: {
+    YEAR_START: 0,
+    YEAR_END: 4,
+    MONTH_START: 4,
+    MONTH_END: 6,
+    DAY_START: 6,
+    DAY_END: 8,
+    HOUR_START: 8,
+    HOUR_END: 10,
+    MINUTE_START: 10,
+    MINUTE_END: 12
+  }
+}

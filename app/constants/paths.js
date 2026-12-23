@@ -41,6 +41,12 @@ const HOME_PATHS = {
   HOME: '/'
 }
 
+const MANUAL_PAYMENT_PATHS = {
+  GUIDE: '/manual-payments/DS1-Manual%20payment%20upload%20-%20service%20design.pdf',
+  MANUAL_PAYMENTS: '/manual-payments',
+  UPLOAD: '/manual-payments/upload'
+}
+
 const METRICS_PATHS = {
   METRICS: '/metrics'
 }
@@ -72,6 +78,7 @@ module.exports = {
   COOKIES_PATHS,
   HEALTHCHECK_PATHS,
   HOME_PATHS,
+  MANUAL_PAYMENT_PATHS,
   METRICS_PATHS,
   PRIVACY_PATHS,
   SEQUENCE_PATHS,

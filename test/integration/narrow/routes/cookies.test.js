@@ -1,7 +1,7 @@
 jest.mock('../../../../app/config', () => {
   const config = jest.requireActual('../../../../app/config')
   const analyticsSettings = {
-    googleTagManagerContainerId: 'GTM-NL7G6CGR',
+    googleTagManagerContainerId: 'GTM-NL7Z95RB',
     analyticsEnabled: true,
     analyticsAlwaysTrack: false
   }
@@ -84,9 +84,9 @@ describe('cookies route', () => {
     const page = await server.inject({ method: 'GET', url: '/privacy', headers: { cookie } })
     expect(page.statusCode).toBe(200)
     if (analytics) {
-      expect(page.payload).toContain('https://www.googletagmanager.com/gtm.js?id=GTM-NL7G6CGR')
+      expect(page.payload).toContain('https://www.googletagmanager.com/gtm.js?id=GTM-NL7Z95RB')
       expect(page.payload).toContain("gtag('js', new Date())")
-      expect(page.payload).toContain('https://www.googletagmanager.com/ns.html?id=GTM-NL7G6CGR')
+      expect(page.payload).toContain('https://www.googletagmanager.com/ns.html?id=GTM-NL7Z95RB')
     } else {
       expect(page.payload).not.toContain('www.googletagmanager.com')
     }
@@ -180,7 +180,7 @@ describe('cookies route', () => {
       expect(page.statusCode).toBe(200)
       expect(page.payload.includes('www.googletagmanager.com/gtm.js')).toBe(expected)
       expect(page.payload.includes("gtag('js', new Date())")).toBe(expected)
-      expect(page.payload.includes('ns.html?id=GTM-NL7G6CGR')).toBe(expected)
+      expect(page.payload.includes('ns.html?id=GTM-NL7Z95RB')).toBe(expected)
     })
   })
 })

@@ -1,5 +1,7 @@
 # This override file should be used when running this service in isolation
-# to provide dependencies and expose ports for local testing
+# to provide dependencies and expose ports for local testing.
+# All ports are bound to loopback only. Do not publish ports on 0.0.0.0
+# and do not enable the Node inspector (--inspect) in this project.
 
 services:
   fcp-pds-web:
@@ -8,11 +10,12 @@ services:
     image: fcp-pds-web-development
     container_name: fcp-pds-web-development
     ports:
-      - "3023:3023"
-      - "9229:9229"
+      - "127.0.0.1:3023:3023"
     volumes:
       - ./app:/home/node/app
-      - ./package.json:/home/node/package.json
+      - ./package.json:/home/node/package.json:ro
+    networks:
+      - fcp-pds-web
     environment:
       PAY_EVENT_STORE_AZURE_STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://ffc-pay-event-store-azurite:10000/devstoreaccount1;
       PAY_INJECTION_AZURE_STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://ffc-pay-injection-azurite:10000/devstoreaccount1;
@@ -21,22 +24,31 @@ services:
 
   fcp-pds-web-redis:
     ports:
-      - "6382:6379"
+      - "127.0.0.1:6382:6379"
     volumes:
       - redis_data:/data
     command: redis-server --dir /data --save 5 1
 
   fcp-pds-web-postgres:
     ports:
-      - "5495:5432"
+      - "127.0.0.1:5495:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  ffc-pay-event-store-azurite:
+    volumes:
+      - azurite_data:/data
+    ports:
+      - "127.0.0.1:10170:10000"
+      - "127.0.0.1:10171:10001"
+      - "127.0.0.1:10172:10002"
+
 networks:
-  default:
-    name: ffc-pay
-    external: true
+  fcp-pds-web:
+    name: fcp-pds-web
+    driver: bridge
 
 volumes:
+  azurite_data:
   postgres_data:
   redis_data:

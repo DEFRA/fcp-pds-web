@@ -1,3 +1,7 @@
+jest.mock('chokidar', () => ({
+  watch: jest.fn(() => ({ on: jest.fn(), close: jest.fn() }))
+}), { virtual: true })
+
 jest.mock('../../../app/config', () => ({
   isDev: false,
   get: jest.fn(setting => ({

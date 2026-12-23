@@ -8,6 +8,11 @@ services:
     depends_on:
       - fcp-pds-web-postgres
       - fcp-pds-web-redis
+      - ffc-pay-event-store-azurite
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     environment:
       APPINSIGHTS_CLOUDROLE: fcp-pds-web-local
       APPLICATIONINSIGHTS_CONNECTION_STRING: ${APPLICATIONINSIGHTS_CONNECTION_STRING}
@@ -38,9 +43,24 @@ services:
       PDS_AZURE_STORAGE_ACCOUNT_NAME: ${PDS_AZURE_STORAGE_ACCOUNT_NAME:-devstoreaccount1}
       REDIS_HOSTNAME: fcp-pds-web-redis
       REDIS_PASSWORD: redis
+      MESSAGE_QUEUE_HOST: ${MESSAGE_QUEUE_HOST}
+      MESSAGE_QUEUE_USER: ${MESSAGE_QUEUE_USER}
+      MESSAGE_QUEUE_PASSWORD: ${MESSAGE_QUEUE_PASSWORD}
+      DEBT_TOPIC_ADDRESS: ${DEBT_TOPIC_ADDRESS:-ffc-pay-debt-data}${MESSAGE_QUEUE_SUFFIX}
+      DEBT_SUBSCRIPTION_ADDRESS: ${DEBT_SUBSCRIPTION_ADDRESS:-ffc-pay-request-editor}${MESSAGE_QUEUE_SUFFIX}
+      MANUAL_LEDGER_TOPIC_ADDRESS: ${MANUAL_LEDGER_TOPIC_ADDRESS:-ffc-pay-manual-check-data}${MESSAGE_QUEUE_SUFFIX}
+      MANUAL_LEDGER_SUBSCRIPTION_ADDRESS: ${MANUAL_LEDGER_SUBSCRIPTION_ADDRESS:-ffc-pay-request-editor}${MESSAGE_QUEUE_SUFFIX}
+      RETENTION_TOPIC_ADDRESS: ${RETENTION_TOPIC_ADDRESS:-fcp-pds-data-retention}${MESSAGE_QUEUE_SUFFIX}
+      RETENTION_SUBSCRIPTION_ADDRESS: ${RETENTION_SUBSCRIPTION_ADDRESS:-ffc-pay-request-editor}${MESSAGE_QUEUE_SUFFIX}
+      DEBT_RESPONSE_TOPIC_ADDRESS: ${DEBT_RESPONSE_TOPIC_ADDRESS:-ffc-pay-debt-data-response}${MESSAGE_QUEUE_SUFFIX}
+      QC_TOPIC_ADDRESS: ${QC_TOPIC_ADDRESS:-ffc-pay-quality-check}${MESSAGE_QUEUE_SUFFIX}
+      EVENTS_TOPIC_ADDRESS: ${EVENTS_TOPIC_ADDRESS:-ffc-pay-events}${MESSAGE_QUEUE_SUFFIX}
+      PROCESSING_ACTIVE: ${PROCESSING_ACTIVE:-true}
 
   fcp-pds-web-postgres:
     image: postgres:16.5-alpine
+    security_opt:
+      - no-new-privileges:true
     environment:
       POSTGRES_DB: fcp_pds_web
       POSTGRES_PASSWORD: ppp
@@ -48,3 +68,13 @@ services:
 
   fcp-pds-web-redis:
     image: redis:6.2.7
+    security_opt:
+      - no-new-privileges:true
+
+  ffc-pay-event-store-azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:3.35.0
+    command: "azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --skipApiVersionCheck"
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      com.docker.compose.pay.role: ffc-pay-event-store-azurite

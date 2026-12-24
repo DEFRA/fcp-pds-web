@@ -27,7 +27,7 @@
   "license": "OGL-UK-3.0",
   "dependencies": {
     "@azure/identity": "4.14.1",
-    "@azure/monitor-opentelemetry": "1.20.0",
+    "@azure/monitor-opentelemetry": "1.21.0",
     "@azure/msal-node": "7.1.2",
     "@azure/service-bus": "7.10.0",
     "@azure/storage-blob": "12.31.0",
@@ -63,7 +63,7 @@
     "css-loader": "5.2.6",
     "eslint": "10.15.0",
     "html-webpack-plugin": "5.3.1",
-    "jest": "30.5.2",
+    "jest": "30.4.2",
     "jest-junit": "17.0.0",
     "mini-css-extract-plugin": "1.6.0",
     "neostandard": "0.14.1",
@@ -74,5 +74,10 @@
     "style-loader": "2.0.0",
     "webpack": "5.105.3",
     "webpack-cli": "4.10.0"
+  },
+  "overrides": {
+    "@azure/monitor-opentelemetry": {
+      "@opentelemetry/instrumentation-http": "0.222.0"
+    }
   }
 }

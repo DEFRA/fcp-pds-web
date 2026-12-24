@@ -226,16 +226,16 @@ describe('vision plugin', () => {
       expect(env.renderString('{{ value | localizeCurrency }}', { value })).toBe(expected)
     })
 
-    test('prepare respects isDev config for watch setting', async () => {
+    test('prepare respects isDev config for noCache setting when isDev is false', async () => {
       // Ensure isDev is false before this test
       config.isDev = false
       await prepareFunc(testOptions, mockNext)
       const env = testOptions.compileOptions.environment
-      // When isDev is false, watch should be false
-      expect(env.opts.watch).toBe(false)
+      // When isDev is false, noCache should be false
+      expect(env.opts.noCache).toBe(false)
     })
 
-    test('prepare respects isDev config for watch setting when isDev is true', async () => {
+    test('prepare respects isDev config for noCache setting when isDev is true', async () => {
       config.isDev = true
       const freshOptions = {
         relativeTo: '/test/path',
@@ -245,7 +245,7 @@ describe('vision plugin', () => {
       }
       await prepareFunc(freshOptions, jest.fn())
       const env = freshOptions.compileOptions.environment
-      expect(env.opts.watch).toBe(true)
+      expect(env.opts.noCache).toBe(true)
     })
 
     test('prepare adds getAssetPath global function', async () => {
@@ -402,7 +402,7 @@ describe('vision plugin', () => {
       }
       await prepareFunc(testOptions, jest.fn())
       const env = testOptions.compileOptions.environment
-      expect(env.opts.watch).toBe(false)
+      expect(env.opts.noCache).toBe(false)
     })
 
     test('isDev config affects template caching behavior when true', async () => {
@@ -416,7 +416,7 @@ describe('vision plugin', () => {
       }
       await prepareFunc(testOptions, jest.fn())
       const env = testOptions.compileOptions.environment
-      expect(env.opts.watch).toBe(true)
+      expect(env.opts.noCache).toBe(true)
     })
   })
 

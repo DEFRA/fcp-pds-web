@@ -113,6 +113,49 @@ const config = convict({
     format: Array,
     default: [],
     env: 'APPROVED_EMAIL_DOMAINS'
+  },
+  redisHost: {
+    doc: 'Redis hostname for report job caching',
+    format: String,
+    default: '',
+    env: 'REDIS_HOSTNAME'
+  },
+  redisPort: {
+    doc: 'Redis port',
+    format: 'port',
+    default: 6379,
+    env: 'REDIS_PORT'
+  },
+  redisPassword: {
+    doc: 'Redis password',
+    format: String,
+    default: '',
+    sensitive: true,
+    env: 'REDIS_PASSWORD'
+  },
+  redisPartition: {
+    doc: 'Redis cache partition',
+    format: String,
+    default: 'fcp-pds-web',
+    env: 'REDIS_PARTITION'
+  },
+  redisCacheName: {
+    doc: 'Report preparation cache name',
+    format: String,
+    default: 'reportPreparation',
+    env: 'REDIS_CACHE_NAME'
+  },
+  redisSegment: {
+    doc: 'Report status cache segment',
+    format: String,
+    default: 'reportStatus',
+    env: 'REDIS_STATEMENT_SEGMENT'
+  },
+  redisTtl: {
+    doc: 'Report cache TTL in milliseconds',
+    format: Number,
+    default: 600000,
+    env: 'REDIS_TTL'
   }
 })
 

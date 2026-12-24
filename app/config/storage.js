@@ -21,7 +21,7 @@ const schema = Joi.object({
   useConnectionStr: Joi.boolean().default(false),
   createContainers: Joi.boolean().default(true),
   stagingFolderName: Joi.boolean().default('staging'),
-  holdReportName: Joi.boolean().default('ffc-pay-hold-report.csv'),
+  holdReportName: Joi.string().default('ffc-pay-hold-report.csv'),
   miReportName: Joi.string().default('ffc-pay-mi-report-v2.csv'),
   suppressedReportName: Joi.string().default('ffc-pay-suppressed-report.csv'),
   summaryReportName: Joi.string().default('ffc-pay-combined-transaction-report.csv'),

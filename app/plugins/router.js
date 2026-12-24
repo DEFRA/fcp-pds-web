@@ -17,7 +17,14 @@ const routes = [].concat(
   require('../routes/privacy'),
   require('../routes/sequence'),
   require('../routes/sitemap'),
-  require('../routes/static')
+  require('../routes/static'),
+  require('../routes/loading'),
+  require('../routes/download-report-list'),
+  require('../routes/download-report-list/report'),
+  require('../routes/download-report-list/request-editor-report'),
+  require('../routes/report-list/report-generation'),
+  require('../routes/generate-report-list/payment-requests-report-v2'),
+  require('../routes/generate-report-list/ap-ar-report')
 )
 
 if (config.batchGeneratorEnabled) {

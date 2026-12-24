@@ -23,7 +23,7 @@ module.exports = {
             'node_modules/govuk-frontend/dist'
           ], {
             autoescape: true,
-            watch: config.isDev
+            noCache: config.isDev
           })
 
           const numberFormat = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 })

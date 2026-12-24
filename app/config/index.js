@@ -155,5 +155,6 @@ module.exports = {
   debtResponseTopic: messageConfig.debtResponseTopic,
   eventsTopic: messageConfig.eventsTopic,
   publishPollingInterval: 10000, // 10 seconds
-  cookiePassword: process.env.COOKIE_PASSWORD
+  cookiePassword: process.env.COOKIE_PASSWORD,
+  debtsReportName: 'ffc-pay-debts-report.csv'
 }

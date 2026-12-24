@@ -1,4 +1,4 @@
-jest.mock('../../../../app/event', () => ({
+jest.mock('../../../../../app/event', () => ({
   sendEnrichRequestBlockedEvent: () => {}
 }))
 

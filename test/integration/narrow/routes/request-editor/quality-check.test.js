@@ -18,9 +18,28 @@ const url = REQUEST_EDITOR_PATHS.QUALITY_CHECK
 let server
 let auth
 
+const mockPaymentRequest = {
+  paymentRequestId: 1,
+  frn: Number(FRN),
+  agreementNumber: 'SIP00000000000001',
+  invoiceNumber: 'S00000001SFIP000001V001',
+  paymentRequestNumber: 1,
+  marketingYear: 2022,
+  valueText: '150.00',
+  schemes: { name: 'SFI' },
+  manualLedgerChecks: [{ createdById: 2, createdBy: 'Test User' }]
+}
+
+const mockQualityCheck = {
+  qualityCheckId: 1,
+  status: 'Pending',
+  hasDismissed: 'No',
+  paymentRequest: mockPaymentRequest
+}
+
 const mockQualityChecks = () => {
-  getQualityChecks.mockResolvedValue({ rows: [], count: 0 })
-  getChangedQualityChecks.mockResolvedValue([])
+  getQualityChecks.mockResolvedValue({ rows: [mockQualityCheck], count: 1 })
+  getChangedQualityChecks.mockResolvedValue([mockQualityCheck])
 }
 
 const loadPage = async (requestUrl, authOverride) => {
@@ -51,11 +70,17 @@ describe('Quality check', () => {
       expect(res.statusCode).toBe(200)
     })
 
+    test('renders the search form with a crumb input', async () => {
+      const { $ } = await loadPage(url, auth)
+
+      expect($('input[name=crumb]').val()).toBeTruthy()
+    })
+
     test('requests quality checks with default pagination', async () => {
       await loadPage(url, auth)
 
       expect(getQualityChecks).toHaveBeenCalledWith(DEFAULT_PAGE, DEFAULT_PER_PAGE, true, undefined)
-      expect(getChangedQualityChecks).toHaveBeenCalledWith([])
+      expect(getChangedQualityChecks).toHaveBeenCalledWith([mockQualityCheck])
     })
 
     test('passes frn filter to the query', async () => {

@@ -1,117 +1,80 @@
-jest.mock('../../app/insights', () => ({
-  setup: jest.fn()
-}))
-jest.mock('../../app/server', () => ({
-  createServer: jest.fn()
-}))
-jest.mock('../../app/update-schemes-database', () => ({
-  updateSchemesDatabase: jest.fn()
-}))
-jest.mock('../../app/config/message', () => ({
-  processingActive: true
-}))
-jest.mock('../../app/request-editor/messaging', () => ({
-  start: jest.fn()
-}))
-jest.mock('log-timestamp', () => { })
+const { createKnexMock } = require('../helpers/mock-knex')
 
-const { createServer } = require('../../app/server')
-const { updateSchemesDatabase } = require('../../app/update-schemes-database')
-const messageConfig = require('../../app/config/message')
-const messaging = require('../../app/request-editor/messaging')
+const mockDb = createKnexMock([])
 
-const flushPromises = () => new Promise(process.nextTick)
+jest.mock('../../app/database', () => ({
+  client: mockDb.knex,
+  transaction: mockDb.transaction,
+  close: mockDb.close,
+  ...mockDb.tables
+}))
 
-describe('App index', () => {
-  let mockServer
-  let processExitSpy
-  let logSpy
+jest.mock('../../app/request-editor/messaging/service-bus')
+jest.mock('../../app/config', () => ({
+  debtSubscription: { host: 'namespace', address: 'debt-subscription', type: 'subscription' },
+  manualLedgerSubscription: { address: 'manual-ledger-subscription', type: 'subscription' },
+  retentionSubscription: { address: 'retention-subscription', type: 'subscription' },
+  qcTopic: { address: 'quality-check-topic' },
+  debtResponseTopic: { address: 'debt-response-topic' },
+  publishPollingInterval: 10000,
+  authConfig: {
+    enabled: false
+  }
+}))
+jest.useFakeTimers()
+
+const {
+  createServiceBusClient,
+  createReceiver,
+  subscribeReceiver,
+  closeSenders
+} = require('../../app/request-editor/messaging/service-bus')
+const messageService = require('../../app/request-editor/messaging')
+
+describe('messaging', () => {
+  let mockClient
+  let mockReceiver
+  let mockSender
   let infoSpy
 
   beforeEach(() => {
     jest.clearAllMocks()
-    processExitSpy = jest.spyOn(process, 'exit').mockImplementation(() => { })
-    logSpy = jest.spyOn(console, 'log').mockImplementation(() => { })
     infoSpy = jest.spyOn(console, 'info').mockImplementation(() => { })
-    mockServer = { start: jest.fn(), info: { uri: 'http://localhost:3023' } }
-    createServer.mockResolvedValue(mockServer)
-    updateSchemesDatabase.mockResolvedValue()
-    messaging.start.mockResolvedValue()
-    messageConfig.processingActive = true
+    mockReceiver = { subscribe: jest.fn() }
+    mockSender = { sendMessages: jest.fn() }
+    mockClient = {
+      createSender: jest.fn().mockReturnValue(mockSender),
+      close: jest.fn().mockResolvedValue()
+    }
+    createServiceBusClient.mockReturnValue(mockClient)
+    createReceiver.mockReturnValue(mockReceiver)
+    subscribeReceiver.mockReturnValue()
+    closeSenders.mockResolvedValue()
   })
 
-  afterEach(() => {
-    processExitSpy.mockRestore()
-    logSpy.mockRestore()
+  afterEach(async () => {
+    await messageService.stop()
     infoSpy.mockRestore()
   })
 
-  const loadIndex = async () => {
-    jest.isolateModules(() => {
-      require('../../app/index')
-    })
-    await flushPromises()
-  }
-
-  test('starts server', async () => {
-    await loadIndex()
-    expect(createServer).toHaveBeenCalled()
-    expect(mockServer.start).toHaveBeenCalled()
-    expect(logSpy).toHaveBeenCalledWith('Server running on %s', 'http://localhost:3023')
+  test('starts', async () => {
+    await messageService.start()
+    expect(createServiceBusClient).toHaveBeenCalledTimes(1)
+    expect(createReceiver).toHaveBeenCalledTimes(3)
+    expect(subscribeReceiver).toHaveBeenCalledTimes(3)
+    expect(mockClient.createSender).toHaveBeenNthCalledWith(1, 'quality-check-topic')
+    expect(mockClient.createSender).toHaveBeenNthCalledWith(2, 'debt-response-topic')
   })
 
-  test('updates schemes database after server start', async () => {
-    await loadIndex()
-    expect(updateSchemesDatabase).toHaveBeenCalledTimes(1)
-    expect(mockServer.start.mock.invocationCallOrder[0])
-      .toBeLessThan(updateSchemesDatabase.mock.invocationCallOrder[0])
+  test('logs when ready to receive messages', async () => {
+    await messageService.start()
+    expect(infoSpy).toHaveBeenCalledWith('Ready to receive messages')
   })
 
-  test('starts messaging when processing is active', async () => {
-    messageConfig.processingActive = true
-    await loadIndex()
-    expect(messaging.start).toHaveBeenCalledTimes(1)
-    expect(infoSpy).not.toHaveBeenCalled()
-  })
-
-  test('does not start messaging when processing is inactive', async () => {
-    messageConfig.processingActive = false
-    await loadIndex()
-    expect(messaging.start).not.toHaveBeenCalled()
-    expect(infoSpy).toHaveBeenCalledWith(
-      'Request Editor processing capabilities are currently not enabled in this environment'
-    )
-  })
-
-  test('exits on createServer error', async () => {
-    const error = new Error('test error')
-    createServer.mockRejectedValue(error)
-
-    await loadIndex()
-
-    expect(logSpy).toHaveBeenCalledWith(error)
-    expect(processExitSpy).toHaveBeenCalledWith(1)
-    expect(updateSchemesDatabase).not.toHaveBeenCalled()
-  })
-
-  test('exits on updateSchemesDatabase error', async () => {
-    const error = new Error('db error')
-    updateSchemesDatabase.mockRejectedValue(error)
-
-    await loadIndex()
-
-    expect(logSpy).toHaveBeenCalledWith(error)
-    expect(processExitSpy).toHaveBeenCalledWith(1)
-    expect(messaging.start).not.toHaveBeenCalled()
-  })
-
-  test('exits on messaging start error', async () => {
-    const error = new Error('messaging error')
-    messaging.start.mockRejectedValue(error)
-
-    await loadIndex()
-
-    expect(logSpy).toHaveBeenCalledWith(error)
-    expect(processExitSpy).toHaveBeenCalledWith(1)
+  test('stops closes senders and client', async () => {
+    await messageService.start()
+    await messageService.stop()
+    expect(closeSenders).toHaveBeenCalledTimes(1)
+    expect(mockClient.close).toHaveBeenCalledTimes(1)
   })
 })

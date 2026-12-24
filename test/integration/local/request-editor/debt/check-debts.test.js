@@ -1,6 +1,6 @@
 const { checkDebts } = require('../../../../../app/request-editor/debt/check-debts')
 const db = require('../../../../../app/database')
-const { truncate } = require('../../../../../helpers/truncate')
+const { truncate } = require('../../../../helpers/truncate')
 const { mockDebt2, expectedDebt } = require('../../../../mocks/debt-information')
 
 describe('checkDebts', () => {

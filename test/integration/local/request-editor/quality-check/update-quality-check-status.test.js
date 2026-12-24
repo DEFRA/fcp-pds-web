@@ -1,7 +1,7 @@
 const db = require('../../../../../app/database')
 const { truncate } = require('../../../../helpers/truncate')
 
-jest.mock('../../../../app/event', () => ({
+jest.mock('../../../../../app/event', () => ({
   sendEnrichRequestBlockedEvent: () => {}
 }))
 

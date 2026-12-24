@@ -1,4 +1,4 @@
-jest.mock('../../../../app/retention', () => ({
+jest.mock('../../../../app/request-editor/retention', () => ({
   removeAgreementData: jest.fn()
 }))
 

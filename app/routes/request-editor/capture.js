@@ -179,7 +179,7 @@ module.exports = [{
             .header('Content-Disposition', `attachment;filename=${config.debtsReportName}`)
         }
       }
-      return h.view('debts-report-unavailable')
+      return h.view(REQUEST_EDITOR_VIEWS.DEBTS_REPORT_UNAVAILABLE)
     }
   }
 }]

@@ -8,7 +8,7 @@ const { updateQualityCheckStatus } = require('../../request-editor/quality-check
 const { convertToPence } = require('../../helpers')
 const { sendManualLedgerCheckEvent } = require('../../event')
 const { REQUEST_EDITOR_PATHS } = require('../../constants/paths')
-const { REQUEST_EDITOR_VIEWS } = require('../../constants/views')
+const { REQUEST_EDITOR_VIEWS, ERROR_VIEWS } = require('../../constants/views')
 const { applicationAdmin, ledgerViewer } = require('../../auth/permissions')
 const { GET, POST } = require('../../constants/api-methods')
 const { PENDING } = require('../../constants/request-editor/statuses')
@@ -24,13 +24,13 @@ module.exports = [{
     handler: async (request, h) => {
       const paymentRequestId = Number.parseInt(request.query.paymentrequestid)
       if (!paymentRequestId) {
-        return h.view('404')
+        return h.view(ERROR_VIEWS.NOT_FOUND)
       }
       const manualLedgerData = await getManualLedger(paymentRequestId)
 
       if (!manualLedgerData) {
         console.log(`No manual ledger record with paymentRequestId: ${paymentRequestId} exists in the database`)
-        return h.view('404')
+        return h.view(ERROR_VIEWS.NOT_FOUND)
       }
 
       return h.view(REQUEST_EDITOR_VIEWS.MANUAL_LEDGER_CHECK, new ViewModel(manualLedgerData))
@@ -48,7 +48,7 @@ module.exports = [{
         const paymentRequestId = request.query.paymentRequestId
 
         if (!paymentRequestId) {
-          return h.view('404').code(BAD_REQUEST).takeover()
+          return h.view(ERROR_VIEWS.NOT_FOUND).code(BAD_REQUEST).takeover()
         }
 
         const manualLedgerData = await getManualLedger(paymentRequestId)
@@ -67,7 +67,7 @@ module.exports = [{
         return h.view(REQUEST_EDITOR_VIEWS.MANUAL_LEDGER_CHECK, { ...new ViewModel(manualLedgerData) })
       }
 
-      return h.view('500').code(INTERNAL_SERVER_ERROR).takeover()
+      return h.view(ERROR_VIEWS.INTERNAL_SERVER_ERROR).code(INTERNAL_SERVER_ERROR).takeover()
     }
   }
 },

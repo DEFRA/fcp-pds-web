@@ -142,12 +142,12 @@ describe('captureDebtData', () => {
   })
 
   describe('when no matching payment request exists', () => {
-    test('should save debt data with undefined paymentRequestId and attachedDate', async () => {
+    test('should save debt data with null paymentRequestId and attachedDate', async () => {
       await captureDebtData(request)
 
       const debtData = saveDebtData.mock.calls[0][0]
-      expect(debtData.paymentRequestId).toBeUndefined()
-      expect(debtData.attachedDate).toBeUndefined()
+      expect(debtData.paymentRequestId).toBeNull()
+      expect(debtData.attachedDate).toBeNull()
     })
 
     test('should not update category or quality check status', async () => {

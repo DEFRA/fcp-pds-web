@@ -18,8 +18,22 @@ const url = REQUEST_EDITOR_PATHS.MANUAL_LEDGER
 let server
 let auth
 
+const mockRow = {
+  paymentRequestId: 1,
+  schemeId: 1,
+  frn: Number(FRN),
+  agreementNumber: 'SIP00000000000001',
+  invoiceNumber: 'S00000001SFIP000001V001',
+  paymentRequestNumber: 1,
+  marketingYear: 2022,
+  value: 15000,
+  received: new Date('2022-01-01T00:00:00.000Z'),
+  manualLedgerChecked: false,
+  schemes: { name: 'SFI' }
+}
+
 const mockLedgers = () => {
-  getManualLedgers.mockResolvedValue({ rows: [], count: 0 })
+  getManualLedgers.mockResolvedValue({ rows: [mockRow], count: 1 })
 }
 
 const loadPage = async (requestUrl, authOverride) => {
@@ -47,6 +61,12 @@ describe('Manual ledger', () => {
       const { res } = await loadPage(url, auth)
 
       expect(res.statusCode).toBe(200)
+    })
+
+    test('renders the search form with a crumb input', async () => {
+      const { $ } = await loadPage(url, auth)
+
+      expect($('input[name=crumb]').val()).toBeTruthy()
     })
 
     test('requests NOT_READY and FAILED ledgers with default pagination', async () => {

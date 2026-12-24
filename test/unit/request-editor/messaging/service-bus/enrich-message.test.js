@@ -5,14 +5,14 @@ describe('enrichMessage', () => {
     const message = {
       body: { claimId: 1 },
       type: 'uk.gov.demo.claim.validated',
-      source: 'ffc-demo-claim-service'
+      source: 'fcp-pds-web'
     }
 
     const enriched = enrichMessage(message)
 
     expect(enriched.applicationProperties).toEqual({
       type: 'uk.gov.demo.claim.validated',
-      source: 'ffc-demo-claim-service'
+      source: 'fcp-pds-web'
     })
   })
 
@@ -20,7 +20,7 @@ describe('enrichMessage', () => {
     const message = {
       body: { claimId: 1 },
       type: 'uk.gov.demo.claim.validated',
-      source: 'ffc-demo-claim-service',
+      source: 'fcp-pds-web',
       metadata: {
         customField: 'custom-value'
       }
@@ -30,7 +30,7 @@ describe('enrichMessage', () => {
 
     expect(enriched.applicationProperties).toEqual({
       type: 'uk.gov.demo.claim.validated',
-      source: 'ffc-demo-claim-service',
+      source: 'fcp-pds-web',
       customField: 'custom-value'
     })
   })
@@ -39,7 +39,7 @@ describe('enrichMessage', () => {
     const message = {
       body: { claimId: 1 },
       type: 'uk.gov.demo.claim.validated',
-      source: 'ffc-demo-claim-service',
+      source: 'fcp-pds-web',
       subject: 'New Claim'
     }
 
@@ -47,7 +47,7 @@ describe('enrichMessage', () => {
 
     expect(enriched.body).toEqual({ claimId: 1 })
     expect(enriched.type).toBe('uk.gov.demo.claim.validated')
-    expect(enriched.source).toBe('ffc-demo-claim-service')
+    expect(enriched.source).toBe('fcp-pds-web')
     expect(enriched.subject).toBe('New Claim')
   })
 })

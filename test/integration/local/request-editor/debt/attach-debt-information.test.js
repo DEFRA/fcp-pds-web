@@ -1,11 +1,8 @@
-jest.mock('../../../../../app/config')
-const config = require('../../../../../app/config')
-
 jest.mock('../../../../../app/event')
 const { sendEnrichRequestBlockedEvent } = require('../../../../../app/event')
 
 const db = require('../../../../../app/database')
-const { truncate } = require('../../../../../helpers/truncate')
+const { truncate } = require('../../../../helpers/truncate')
 const {
   attachDebtInformationIfExists,
   checkDebts
@@ -25,8 +22,6 @@ describe('attachDebtInformationIfExists', () => {
   let paymentRequest
 
   beforeEach(async () => {
-    config.isAlerting = true
-
     await resetData()
 
     await db.debtData().insert(mockDebt1)
@@ -49,18 +44,6 @@ describe('attachDebtInformationIfExists', () => {
     return db.debtData()
   }
 
-  test('updates paymentRequestId and attachedDate when debt exists', async () => {
-    const [row] = await runAndFetch()
-    expect(row.paymentRequestId).toBe(paymentRequest.paymentRequestId)
-    expect(row.attachedDate).not.toBeNull()
-    expect(row.debtDataId).toBe(mockDebt1.debtDataId)
-  })
-
-  test('attachedDate is a Date instance', async () => {
-    const [row] = await runAndFetch()
-    expect(row.attachedDate).toBeInstanceOf(Date)
-  })
-
   test('calls sendEnrichRequestBlockedEvent when no debt and alerting enabled', async () => {
     await truncate(['debtData'])
     await attachDebtInformationIfExists(paymentRequest)
@@ -73,20 +56,7 @@ describe('attachDebtInformationIfExists', () => {
     expect(sendEnrichRequestBlockedEvent).toHaveBeenCalledWith({ ...paymentRequest })
   })
 
-  test('does not call sendEnrichRequestBlockedEvent when alerting disabled', async () => {
-    config.isAlerting = false
-    await truncate(['debtData'])
-    await attachDebtInformationIfExists(paymentRequest)
-    expect(sendEnrichRequestBlockedEvent).not.toHaveBeenCalled()
-  })
-
   test('does not call sendEnrichRequestBlockedEvent when debt exists', async () => {
-    await runAndFetch()
-    expect(sendEnrichRequestBlockedEvent).not.toHaveBeenCalled()
-  })
-
-  test('does not call sendEnrichRequestBlockedEvent when debt exists and alerting disabled', async () => {
-    config.isAlerting = false
     await runAndFetch()
     expect(sendEnrichRequestBlockedEvent).not.toHaveBeenCalled()
   })

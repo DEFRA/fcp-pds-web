@@ -1,9 +1,8 @@
-const { getSender, sendMessage: sendServiceBusMessage } = require('../../../../app/request-editor/messaging/service-bus')
-const createMessage = require('../../../../app/request-editor/messaging/create-message')
-
 jest.mock('../../../../app/request-editor/messaging/service-bus')
 jest.mock('../../../../app/request-editor/messaging/create-message')
 
+const { getSender, sendMessage: sendServiceBusMessage } = require('../../../../app/request-editor/messaging/service-bus')
+const createMessage = require('../../../../app/request-editor/messaging/create-message')
 const sendMessage = require('../../../../app/request-editor/messaging/send-message')
 
 const MOCK_MESSAGE_BODY = { foo: 'bar' }

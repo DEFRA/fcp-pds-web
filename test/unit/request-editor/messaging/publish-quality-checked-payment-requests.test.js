@@ -1,4 +1,4 @@
-jest.mock('../../../../app/payment-request')
+jest.mock('../../../../app/request-editor/payment-request')
 const { updatePaymentRequestReleased } = require('../../../../app/request-editor/payment-request')
 
 jest.mock('../../../../app/request-editor/quality-check')
@@ -42,7 +42,7 @@ describe('Publish quality checked payment requests', () => {
     message = {
       body: { paymentRequest },
       type: 'uk.gov.defra.ffc.pay.quality.check',
-      source: 'ffc-pay-request-editor'
+      source: 'fcp-pds-web'
     }
   })
 

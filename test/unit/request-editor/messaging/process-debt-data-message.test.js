@@ -1,14 +1,4 @@
-const { createKnexMock } = require('../../../helpers/mock-knex')
-
-const mockDb = createKnexMock([])
-
-jest.mock('../../../app/database', () => ({
-  client: mockDb.knex,
-  transaction: mockDb.transaction,
-  close: mockDb.close,
-  ...mockDb.tables
-}))
-jest.mock('../../../app/request-editor/payment-request')
+jest.mock('../../../../app/request-editor/payment-request')
 const processDebtDataMessage = require('../../../../app/request-editor/messaging/process-debt-data-message')
 let receiver
 

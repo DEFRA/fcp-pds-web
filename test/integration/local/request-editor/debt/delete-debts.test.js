@@ -1,6 +1,6 @@
 const { deleteDebt } = require('../../../../../app/request-editor/debt')
 const db = require('../../../../../app/database')
-const { truncate } = require('../../../../../helpers/truncate')
+const { truncate } = require('../../../../helpers/truncate')
 
 const resetData = async () => {
   await truncate(['debtData'])

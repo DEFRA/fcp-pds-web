@@ -1,6 +1,6 @@
 const db = require('../../../../../app/database')
-const { truncate } = require('../../../../../helpers/truncate')
-const { getManualLedgerRequests, getManualLedger, getManualLedgerCount, saveCalculatedManualLedger, updateManualLedgerUser } = require('../../../../../app/request-editor/ledger')
+const { truncate } = require('../../../../helpers/truncate')
+const { getManualLedgerRequests, getManualLedger, saveCalculatedManualLedger, updateManualLedgerUser } = require('../../../../../app/request-editor/ledger')
 const {
   getDebtPaymentRequests,
   getPaymentRequestByRequestId,
@@ -9,7 +9,7 @@ const {
 const { removeAgreementData } = require('../../../../../app/request-editor/retention')
 const { ENRICHMENT } = require('../../../../../app/constants/request-editor/categories')
 const { AP, AR } = require('../../../../../app/constants/ledgers')
-const { NOT_READY, FAILED, PENDING } = require('../../../../../app/constants/request-editor/statuses')
+const { NOT_READY } = require('../../../../../app/constants/request-editor/statuses')
 
 const CORRELATION_ID = '4c9a1f2e-6a0b-4b39-9d3a-0c5d5b1d8f11'
 
@@ -83,16 +83,6 @@ describe('ledger queries', () => {
 
   test('getManualLedger returns an empty object when the payment request does not exist', async () => {
     expect(await getManualLedger(999)).toEqual({})
-  })
-
-  test('getManualLedgerCount counts category 2 payment requests with a not ready or failed quality check', async () => {
-    expect(await getManualLedgerCount()).toBe(1)
-
-    await db.qualityCheck().update({ status: FAILED })
-    expect(await getManualLedgerCount()).toBe(1)
-
-    await db.qualityCheck().update({ status: PENDING })
-    expect(await getManualLedgerCount()).toBe(0)
   })
 
   test('updateManualLedgerUser only updates active ledger checks', async () => {

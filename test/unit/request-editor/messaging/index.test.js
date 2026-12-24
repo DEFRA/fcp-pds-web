@@ -16,7 +16,10 @@ jest.mock('../../../../app/config', () => ({
   retentionSubscription: { address: 'retention-subscription', type: 'subscription' },
   qcTopic: { address: 'quality-check-topic' },
   debtResponseTopic: { address: 'debt-response-topic' },
-  publishPollingInterval: 10000
+  publishPollingInterval: 10000,
+  authConfig: {
+    enabled: false
+  }
 }))
 jest.useFakeTimers()
 

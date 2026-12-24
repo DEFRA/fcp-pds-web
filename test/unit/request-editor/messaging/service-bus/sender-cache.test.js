@@ -1,7 +1,7 @@
-const { getSender, closeSenders, clearCache } = require('../../../../../app/request-editor/messaging/service-bus/sender-cache')
-const { createServiceBusClient } = require('../../../../../app/request-editor/messaging/service-bus/create-service-bus-client')
-
 jest.mock('../../../../../app/request-editor/messaging/service-bus/create-service-bus-client')
+
+const { createServiceBusClient } = require('../../../../../app/request-editor/messaging/service-bus/create-service-bus-client')
+const { getSender, closeSenders, clearCache } = require('../../../../../app/request-editor/messaging/service-bus/sender-cache')
 
 describe('sender-cache', () => {
   let mockClient

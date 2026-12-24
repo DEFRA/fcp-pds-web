@@ -1,7 +1,7 @@
 const { getSchemeIds, getSchemeNames } = require('ffc-pay-schemes')
 const { getDebts } = require('../../../../../app/request-editor/debt')
 const db = require('../../../../../app/database')
-const { truncate } = require('../../../../../helpers/truncate')
+const { truncate } = require('../../../../helpers/truncate')
 
 const { SFI } = getSchemeIds()
 const { SFI: SFI_NAME } = getSchemeNames()

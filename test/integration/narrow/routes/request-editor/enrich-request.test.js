@@ -12,7 +12,7 @@ const { enrichRequest } = require('../../../../../app/request-editor/debt')
 const { validateDate } = require('../../../../../app/helpers/validate-date')
 const routes = require('../../../../../app/routes/request-editor/enrich-request')
 const { REQUEST_EDITOR_PATHS } = require('../../../../../app/constants/paths')
-const { REQUEST_EDITOR_VIEWS } = require('../../../../../app/constants/views')
+const { REQUEST_EDITOR_VIEWS, ERROR_VIEWS } = require('../../../../../app/constants/views')
 const { BAD_REQUEST } = require('../../../../../app/constants/http-status-codes')
 const { DEBT_TYPES, ADMINISTRATIVE, IRREGULAR } = require('../../../../../app/constants/request-editor/debt-types')
 const { MAX_DAY, MAX_MONTH, MAX_YEAR } = require('../../../../../app/constants/min-max-values')
@@ -109,7 +109,7 @@ describe('Enrich request', () => {
     ])('returns 404 view when params missing: %p', async (query) => {
       await handler(query)
 
-      expect(h.view).toHaveBeenCalledWith('404')
+      expect(h.view).toHaveBeenCalledWith(ERROR_VIEWS.NOT_FOUND)
       expect(getPaymentRequestByInvoiceNumberAndRequestId).not.toHaveBeenCalled()
     })
 
@@ -119,7 +119,7 @@ describe('Enrich request', () => {
       await handler({ invoiceNumber: 'INV1', paymentRequestId: '5' })
 
       expect(getPaymentRequestByInvoiceNumberAndRequestId).toHaveBeenCalledWith('INV1', 5)
-      expect(h.view).toHaveBeenCalledWith('404')
+      expect(h.view).toHaveBeenCalledWith(ERROR_VIEWS.NOT_FOUND)
     })
 
     test('returns 404 view when debt already attached', async () => {
@@ -127,7 +127,7 @@ describe('Enrich request', () => {
 
       await handler({ invoiceNumber: 'INV1', paymentRequestId: '5' })
 
-      expect(h.view).toHaveBeenCalledWith('404')
+      expect(h.view).toHaveBeenCalledWith(ERROR_VIEWS.NOT_FOUND)
     })
 
     test('returns enrich view with payment request', async () => {

@@ -22,6 +22,6 @@ describe('create message', () => {
       frn: 1234567890
     }
     const message = createMessage(paymentRequest)
-    expect(message.source).toEqual('ffc-pay-request-editor')
+    expect(message.source).toEqual('fcp-pds-web')
   })
 })

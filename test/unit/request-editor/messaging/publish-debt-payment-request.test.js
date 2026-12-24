@@ -1,5 +1,5 @@
 jest.mock('../../../../app/request-editor/messaging/create-message')
-jest.mock('../../../../app/quality-check')
+jest.mock('../../../../app/request-editor/quality-check')
 jest.mock('../../../../app/request-editor/ledger')
 jest.mock('../../../../app/request-editor/payment-request')
 

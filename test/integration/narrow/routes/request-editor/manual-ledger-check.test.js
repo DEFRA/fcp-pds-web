@@ -27,7 +27,7 @@ const ViewModel = require('../../../../../app/routes/models/manual-ledger-check'
 const routes = require('../../../../../app/routes/request-editor/manual-ledger-check')
 const calculationSchema = require('../../../../../app/routes/schemas/request-editor/manual-ledger-calculation')
 const { REQUEST_EDITOR_PATHS } = require('../../../../../app/constants/paths')
-const { REQUEST_EDITOR_VIEWS } = require('../../../../../app/constants/views')
+const { REQUEST_EDITOR_VIEWS, ERROR_VIEWS } = require('../../../../../app/constants/views')
 const { PENDING } = require('../../../../../app/constants/request-editor/statuses')
 const { BAD_REQUEST, INTERNAL_SERVER_ERROR } = require('../../../../../app/constants/http-status-codes')
 
@@ -137,7 +137,7 @@ describe('Manual ledger check', () => {
     test('returns 404 view when no paymentrequestid', async () => {
       await handler({ query: {} })
 
-      expect(h.view).toHaveBeenCalledWith('404')
+      expect(h.view).toHaveBeenCalledWith(ERROR_VIEWS.NOT_FOUND)
       expect(getManualLedger).not.toHaveBeenCalled()
     })
 
@@ -147,7 +147,7 @@ describe('Manual ledger check', () => {
       await handler({ query: { paymentrequestid: '5' } })
 
       expect(getManualLedger).toHaveBeenCalledWith(5)
-      expect(h.view).toHaveBeenCalledWith('404')
+      expect(h.view).toHaveBeenCalledWith(ERROR_VIEWS.NOT_FOUND)
     })
 
     test('returns check view when ledger exists', async () => {
@@ -173,7 +173,7 @@ describe('Manual ledger check', () => {
     test('failAction returns 404 view with bad request when no paymentRequestId', async () => {
       await route().options.validate.failAction({ query: {} }, h, new Error('invalid'))
 
-      expect(h.view).toHaveBeenCalledWith('404')
+      expect(h.view).toHaveBeenCalledWith(ERROR_VIEWS.NOT_FOUND)
       expect(h.code).toHaveBeenCalledWith(BAD_REQUEST)
       expect(h.takeover).toHaveBeenCalled()
     })
@@ -214,7 +214,7 @@ describe('Manual ledger check', () => {
       await route().options.handler({ query }, h)
 
       expect(sessionHandler.set).not.toHaveBeenCalled()
-      expect(h.view).toHaveBeenCalledWith('500')
+      expect(h.view).toHaveBeenCalledWith(ERROR_VIEWS.INTERNAL_SERVER_ERROR)
       expect(h.code).toHaveBeenCalledWith(INTERNAL_SERVER_ERROR)
       expect(h.takeover).toHaveBeenCalled()
     })

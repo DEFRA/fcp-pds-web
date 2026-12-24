@@ -8,8 +8,6 @@ jest.mock('../../../../app/database', () => ({
   close: mockDb.close
 }))
 
-const { removeAgreementData } = require('../../../../app/request-editor/retention')
-
 jest.mock('../../../../app/request-editor/retention/find-payment-requests', () => ({
   findPaymentRequests: jest.fn()
 }))
@@ -45,6 +43,8 @@ const {
   removePaymentRequests
 } = require('../../../../app/request-editor/retention/remove-payment-requests')
 const { removeQualityChecks } = require('../../../../app/request-editor/retention/remove-quality-checks')
+
+const { removeAgreementData } = require('../../../../app/request-editor/retention')
 
 describe('removeAgreementData', () => {
   const retentionData = {

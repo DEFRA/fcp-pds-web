@@ -1,9 +1,10 @@
-const { sendBatchMessages } = require('../../../../../app/request-editor/messaging/service-bus/send-batch-messages')
-const messageSchema = require('../../../../../app/request-editor/messaging/service-bus/message-schema')
+const mockValidateAsync = jest.fn()
 
 jest.mock('../../../../../app/request-editor/messaging/service-bus/message-schema', () => ({
-  validateAsync: jest.fn()
+  validateAsync: mockValidateAsync
 }))
+
+const { sendBatchMessages } = require('../../../../../app/request-editor/messaging/service-bus/send-batch-messages')
 
 describe('sendBatchMessages', () => {
   let sender
@@ -25,7 +26,7 @@ describe('sendBatchMessages', () => {
       }),
       sendMessages: jest.fn().mockResolvedValue()
     }
-    messageSchema.validateAsync.mockResolvedValue()
+    mockValidateAsync.mockResolvedValue()
   })
 
   test('adds all messages to one batch and sends it', async () => {
@@ -84,6 +85,7 @@ describe('sendBatchMessages', () => {
 
     expect(sender.sendMessages).toHaveBeenCalledWith(batch, options)
   })
+
   test('retries a failed batch send with the same batch and options', async () => {
     jest.useFakeTimers({ legacyFakeTimers: false })
     try {

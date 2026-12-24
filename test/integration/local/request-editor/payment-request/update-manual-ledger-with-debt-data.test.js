@@ -104,20 +104,25 @@ describe('Manual Ledger Processing', () => {
     expect(qcAfterUpdate.status).toBe(PENDING)
   })
 
-  test('manual ledger attaches debt data when ledger is AR', async () => {
+  test('manual ledger attaches a copy of the debt data when ledger is AR', async () => {
     paymentRequest.ledger = AR
     await insertPaymentRequest(paymentRequest)
     await db.qualityCheck().insert(qualityCheck)
     await db.manualLedgerPaymentRequest().insert(manualLedgerPaymentRequest)
-    await db.debtData().insert({ debtDataId: 1, frn: 1234567890, reference: 'SIP00000000000001', paymentRequestId: null, netValue: 3000, debtType: ADMINISTRATIVE, recoveryDate: recoveryDate() })
+    await db.debtData().insert({ frn: 1234567890, reference: 'SIP00000000000001', paymentRequestId: null, netValue: 3000, debtType: ADMINISTRATIVE, recoveryDate: recoveryDate() })
 
-    const debtBefore = await db.debtData().where({ debtDataId: 1 }).first()
-    expect(debtBefore.paymentRequestId).toBeNull()
+    const debtBefore = await db.debtData().orderBy('debtDataId')
+    expect(debtBefore).toHaveLength(1)
+    expect(debtBefore[0].paymentRequestId).toBeNull()
 
     await updateManualLedgerWithDebtData(paymentRequest.paymentRequestId)
 
-    const debtAfter = await db.debtData().where({ debtDataId: 1 }).first()
-    expect(debtAfter.paymentRequestId).toBe(1)
+    const debtAfter = await db.debtData().orderBy('debtDataId')
+    expect(debtAfter).toHaveLength(2)
+    expect(debtAfter[0].paymentRequestId).toBeNull()
+    expect(debtAfter[1].paymentRequestId).toBe(1)
+    expect(debtAfter[1].frn).toBe(debtBefore[0].frn)
+    expect(debtAfter[1].reference).toBe(debtBefore[0].reference)
   })
 
   test('manual ledger does not attach debt data when ledger is not AR', async () => {

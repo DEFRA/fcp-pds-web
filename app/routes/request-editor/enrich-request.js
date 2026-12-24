@@ -6,7 +6,7 @@ const { enrichRequest } = require('../../request-editor/debt')
 const { validateDate } = require('../../helpers/validate-date')
 const { DEBT_TYPES } = require('../../constants/request-editor/debt-types')
 const { REQUEST_EDITOR_PATHS } = require('../../constants/paths')
-const { REQUEST_EDITOR_VIEWS } = require('../../constants/views')
+const { REQUEST_EDITOR_VIEWS, ERROR_VIEWS } = require('../../constants/views')
 const { BAD_REQUEST } = require('../../constants/http-status-codes')
 const { applicationAdmin, debtDataViewer } = require('../../auth/permissions')
 const { GET, POST } = require('../../constants/api-methods')
@@ -64,17 +64,17 @@ module.exports = [
         console.log(`Fetching payment request for invoiceNumber: ${invoiceNumber} and paymentRequestId: ${paymentRequestId}`)
 
         if (!invoiceNumber || !paymentRequestId) {
-          return h.view('404')
+          return h.view(ERROR_VIEWS.NOT_FOUND)
         }
         const paymentRequest = await getPaymentRequestByInvoiceNumberAndRequestId(invoiceNumber, paymentRequestId)
         if (!paymentRequest) {
           console.log(`No records with invoiceNumber: ${invoiceNumber} are present in the database`)
-          return h.view('404')
+          return h.view(ERROR_VIEWS.NOT_FOUND)
         }
 
         if (paymentRequest.released) {
           console.log(`Debt information has already been attached to record with invoiceNumber: ${invoiceNumber}`)
-          return h.view('404')
+          return h.view(ERROR_VIEWS.NOT_FOUND)
         }
 
         return h.view(REQUEST_EDITOR_VIEWS.ENRICH_REQUEST, { paymentRequest, ...new ViewModel() })

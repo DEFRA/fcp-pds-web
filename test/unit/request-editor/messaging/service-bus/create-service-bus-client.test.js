@@ -1,10 +1,10 @@
+jest.mock('@azure/service-bus')
+jest.mock('@azure/identity')
+
 const { ServiceBusClient } = require('@azure/service-bus')
 const { DefaultAzureCredential } = require('@azure/identity')
 
 const { createServiceBusClient } = require('../../../../../app/request-editor/messaging/service-bus/create-service-bus-client')
-
-jest.mock('@azure/service-bus')
-jest.mock('@azure/identity')
 
 describe('createServiceBusClient', () => {
   beforeEach(() => {

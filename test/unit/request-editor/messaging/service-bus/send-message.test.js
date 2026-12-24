@@ -1,9 +1,9 @@
-const { sendMessage } = require('../../../../../app/request-editor/messaging/service-bus/send-message')
-const messageSchema = require('../../../../../app/request-editor/messaging/service-bus/message-schema')
-
 jest.mock('../../../../../app/request-editor/messaging/service-bus/message-schema', () => ({
   validateAsync: jest.fn()
 }))
+
+const { sendMessage } = require('../../../../../app/request-editor/messaging/service-bus/send-message')
+const messageSchema = require('../../../../../app/request-editor/messaging/service-bus/message-schema')
 
 describe('sendMessage', () => {
   let sender
@@ -19,7 +19,7 @@ describe('sendMessage', () => {
     const message = {
       body: { claimId: 1 },
       type: 'uk.gov.demo.claim.validated',
-      source: 'ffc-demo-claim-service'
+      source: 'fcp-pds-web'
     }
     messageSchema.validateAsync.mockResolvedValue()
 
@@ -29,10 +29,10 @@ describe('sendMessage', () => {
     expect(sender.sendMessages).toHaveBeenCalledWith({
       body: { claimId: 1 },
       type: 'uk.gov.demo.claim.validated',
-      source: 'ffc-demo-claim-service',
+      source: 'fcp-pds-web',
       applicationProperties: {
         type: 'uk.gov.demo.claim.validated',
-        source: 'ffc-demo-claim-service'
+        source: 'fcp-pds-web'
       }
     }, undefined)
   })
@@ -41,7 +41,7 @@ describe('sendMessage', () => {
     const message = {
       body: { claimId: 1 },
       type: 'uk.gov.demo.claim.validated',
-      source: 'ffc-demo-claim-service'
+      source: 'fcp-pds-web'
     }
     const options = { transactionId: 'abc' }
     messageSchema.validateAsync.mockResolvedValue()
@@ -57,7 +57,7 @@ describe('sendMessage', () => {
       const message = {
         body: { claimId: 1 },
         type: 'uk.gov.demo.claim.validated',
-        source: 'ffc-demo-claim-service'
+        source: 'fcp-pds-web'
       }
       const options = { transactionId: 'abc' }
       messageSchema.validateAsync.mockResolvedValue()

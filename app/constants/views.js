@@ -43,6 +43,7 @@ const REQUEST_EDITOR_VIEWS = {
   CAPTURE_DELETE_CONFIRM: 'request-editor/capture-delete-confirm',
   CAPTURE_DEBT: 'request-editor/capture-debt',
   CAPTURE_DEBT_CONFIRM: 'request-editor/capture-debt-confirm',
+  DEBTS_REPORT_UNAVAILABLE: 'request-editor/debts-report-unavailable',
   ENRICH: 'request-editor/enrich',
   ENRICH_REQUEST: 'request-editor/enrich-request',
   ENRICH_REQUEST_CONFIRM: 'request-editor/enrich-request-confirm',

@@ -26,7 +26,7 @@ module.exports = [
 
         const result = await get(request, jobId)
 
-        if (!result || result.status !== 'download') {
+        if (result?.status !== 'download') {
           return h.response('Report not ready')
             .code(HTTP_STATUS.ACCEPTED)
         }

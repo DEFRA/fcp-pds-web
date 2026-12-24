@@ -13,7 +13,7 @@ module.exports = [{
   path: '/download-report-list',
   options: {
     auth: AUTH_SCOPE,
-    handler: async (request, h) => {
+    handler: async (_request, h) => {
       const reportTypes = downloadReportTypes()
       const generateTypes = generateReportTypes()
 

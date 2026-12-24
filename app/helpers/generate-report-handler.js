@@ -54,7 +54,7 @@ const generateReportHandler = (reportTypeParam, generateFinalFilenameFunc, optio
     const normalisedQuery = normaliseQuery(query)
     const url = buildReportUrl(reportType, normalisedQuery)
 
-    setReportStatus(request, jobId, { status: 'pending', reportType, schemeName })
+    await setReportStatus(request, jobId, { status: 'pending', reportType, schemeName })
 
     queryTrackingApi(url)
       .then(handleQueryResult(request, jobId, reportType, schemeName, generateFinalFilenameFunc, normalisedQuery))
@@ -66,8 +66,8 @@ const generateReportHandler = (reportTypeParam, generateFinalFilenameFunc, optio
 
 const isValidJsonFilename = (filename) => {
   return typeof filename === 'string' &&
-         filename.trim().length > 0 &&
-         filename.toLowerCase().endsWith('.json')
+    filename.trim().length > 0 &&
+    filename.toLowerCase().endsWith('.json')
 }
 
 module.exports = {

@@ -1,5 +1,5 @@
 const { mapAndSanitize } = require('./mapping/map-and-sanitise')
-const { Transform } = require('stream')
+const { Transform } = require('node:stream')
 
 const MILLISECONDS_PER_SECOND = 1000
 const MILLISECONDS_PER_MINUTE = 60000

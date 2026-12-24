@@ -1,0 +1,310 @@
+{% extends '_layout.njk' %}
+
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "macros/payment-request-header.njk" import paymentRequestHeader %}
+{%
+  from "macros/payment-request-invoice-lines.njk" import paymentRequestInvoiceLines
+%}
+
+{% set pageTitle = "Review ledger assignment" %}
+
+{% block pageTitle %}{{ pageTitle }} - {{ serviceName }}{% endblock %}
+
+{% block beforeContent %}
+  {{
+    govukBreadcrumbs({
+      items: [{
+        text: "Home",
+        href: "/"
+      }, {
+        text: "View awaiting ledger assignment",
+        href: "/request-editor/manual-ledger"
+      }, {
+        text: pageTitle
+      }]
+    })
+  }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if model.errorMessage %}
+        {{
+          govukErrorSummary({
+            titleText: "There is a problem",
+            errorList: model.errorMessage
+          })
+        }}
+      {% endif %}
+
+      <span class="govuk-caption-l">{{
+        model.manualLedgerData.invoiceNumber
+      }}</span>
+
+      <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+      <p class="govuk-body">
+        Verify assignment details and, if necessary, adjust the payable and
+        receivable amounts to ensure the customer is paid accurately.
+      </p>
+    </div>
+    <div class="govuk-grid-column-full">
+      <h2 class="govuk-heading-m">Original payment details</h2>
+      {{ paymentRequestHeader(model.manualLedgerData, false) }}
+
+      <details
+        class="govuk-details"
+        data-module="govuk-details">
+        <summary class="govuk-details__summary">
+          <span class="govuk-details__summary-text">
+            Invoice Lines
+          </span>
+        </summary>
+        <div class="govuk-details__text">
+          {{ paymentRequestInvoiceLines(model.manualLedgerData.invoiceLines) }}
+        </div>
+      </details>
+
+      {% if showLedgerSplit %}
+        <h2 class="govuk-heading-m">Change ledger allocation</h2>
+        <p class="govuk-body">
+          Adjust the payable and receivable amounts to ensure the customer is
+          paid accurately.
+        </p>
+        <form
+          method="GET"
+          action="/request-editor/manual-ledger-check/calculate"
+          novalidate>
+          <div
+            id="ledger-wrapper"
+            class="govuk-form-group">
+            <p
+              id="ledger-value-error"
+              class="govuk-error-message">
+              <span class="govuk-visually-hidden">Error:</span> The entered
+              values must equal {{ model.manualLedgerData.valueInPoundsText }}
+            </p>
+            <input
+              type="hidden"
+              name="paymentRequestId"
+              value="{{ model.manualLedgerData.paymentRequestId }}"
+            />
+
+            {{
+              govukInput({
+                label: {
+                  text: "AP (Accounts Payable)"
+                },
+                classes: "govuk-input--width-10",
+                id: "ap-value",
+                name: "ap-value",
+                value: model.manualLedgerData.apAutoValue,
+                prefix: {
+                  text: "£"
+                },
+                spellcheck: false,
+                attributes: {
+                  inputmode: "decimal"
+                }
+              })
+            }}
+
+            {{
+              govukInput({
+                label: {
+                  text: "AR (Accounts Receivable)"
+                },
+                classes: "govuk-input--width-10",
+                id: "ar-value",
+                name: "ar-value",
+                value: model.manualLedgerData.arAutoValue,
+                prefix: {
+                  text: "£"
+                },
+                spellcheck: false,
+                attributes: {
+                  inputmode: "decimal"
+                }
+              })
+            }}
+          </div>
+
+          {{
+            govukButton({
+              text: "Update",
+              attributes: {
+                id: "calculate-ledger"
+              }
+            })
+          }}
+        </form>
+      {% else %}
+        <h2 class="govuk-heading-m">Provisional payment details</h2>
+        {% for data in model.manualLedgerData.manualLedgerChecks %}
+          {{ paymentRequestHeader(data.ledgerPaymentRequest) }}
+
+          <details
+            class="govuk-details"
+            data-module="govuk-details">
+            <summary class="govuk-details__summary">
+              <span class="govuk-details__summary-text">
+                Invoice Lines
+              </span>
+            </summary>
+            <div class="govuk-details__text">
+              {{
+                paymentRequestInvoiceLines(data.ledgerPaymentRequest.invoiceLines)
+              }}
+            </div>
+          </details>
+        {% endfor %}
+
+        <form
+          action="/request-editor/manual-ledger-check"
+          method="post"
+          novalidate>
+          <input
+            type="hidden"
+            name="paymentRequestId"
+            value="{{ model.manualLedgerData.paymentRequestId }}"
+          />
+          <input
+            type="hidden"
+            name="crumb"
+            value="{{ crumb }}"
+          />
+          <input
+            type="hidden"
+            name="provisionalValue"
+            value="{{ provisionalValue }}"
+          />
+          <input
+            type="hidden"
+            name="invoiceNumber"
+            value="{{ model.manualLedgerData.invoiceNumber }}"
+          />
+          {{ govukRadios(model.ledgerAgreement) }}
+
+          {{
+            govukButton({
+              text: "Continue",
+              attributes: {
+                id: "manual-ledger-continue"
+              }
+            })
+          }}
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if model.errorSummary %}
+    {{
+      govukErrorSummary({
+        titleText: "There is a problem",
+        errorList: model.errorSummary
+      })
+    }}
+  {% endif %}
+  <script>
+  const totalValueInPounds = {{ model.manualLedgerData.valueInPounds }}
+    const totalValueInPence = {{ model.manualLedgerData.value }}
+
+    const apValueId = 'ap-value'
+    const arValueId = 'ar-value'
+
+    const ledgerWrapper = document.getElementById('ledger-wrapper')
+    const ledgerError = document.getElementById('ledger-value-error')
+    const calculateAction = document.getElementById('calculate-ledger')
+
+    const apValue = document.getElementById(apValueId)
+    const arValue = document.getElementById(arValueId)
+
+    if (ledgerWrapper) {
+      const convertToPence = (valueInPounds) => {
+        const currencyArray = valueInPounds.toString().split('.')
+        const pounds = currencyArray[0]
+        const pence = (currencyArray[1] || '00').substring(0, 2).padEnd(2, '0')
+        return Number(pounds + pence)
+      }
+
+      const convertToPounds = (valueInPence) => {
+        return valueInPence / 100
+      }
+
+      const raiseError = (component, action, classType) => {
+        component.classList[action](classType)
+      }
+
+      const validateValues = () => {
+        const valuesToCheck = [apValue, arValue]
+        const inputErrorClass = 'govuk-input--error'
+        const formErrorClass = 'govuk-form-group--error'
+        const checkIfValueString = valuesToCheck.every(value => isNaN(value.value))
+        const checkIfValidValues = valuesToCheck.every(value => !isValidValue(value.value))
+        
+        if (checkIfValueString || checkIfValidValues) {
+          valuesToCheck.forEach(value => {
+            raiseError(value, 'add', inputErrorClass)
+          })
+          raiseError(ledgerWrapper, 'add', formErrorClass)
+          ledgerError.style.display = 'block'
+          calculateAction.disabled = true
+        } else {
+          valuesToCheck.forEach(value => {
+            raiseError(value, 'remove', inputErrorClass)
+          })
+          raiseError(ledgerWrapper, 'remove', formErrorClass)
+          ledgerError.style.display = 'none'
+          calculateAction.disabled = false
+        }
+      }
+
+      const validateDecimals = (changedValue) => {
+        let value = document.getElementById(changedValue).value
+        document.getElementById(changedValue).value = (value.indexOf(".") >= 0) ? (value.substr(0, value.indexOf(".")) + value.substr(value.indexOf("."), 3)) : value
+      }
+
+      const isValidValue = (value) => {
+        const valueInPence = convertToPence(value)
+        if(totalValueInPence < 0 && (valueInPence > 0 || valueInPence < totalValueInPence)) {
+          return false
+        }
+
+        if(totalValueInPence > 0 && (valueInPence < 0 || valueInPence > totalValueInPence)) {
+          return false
+        }
+
+        if(totalValueInPence === 0 && valueInPence !== totalValueInPence) {
+          return false
+        }
+
+        return true
+      }
+
+      validateValues()
+
+      const setValue = (changedValue, valueToChange) => {
+        const value = document.getElementById(changedValue).value
+        const valueInPence = convertToPence(value)
+        const calculate = totalValueInPence - valueInPence
+        const valueInPounds = convertToPounds(calculate)
+        document.getElementById(valueToChange).value = valueInPounds
+        validateDecimals(changedValue)
+        validateValues()
+      }
+
+      arValue.addEventListener('input', (event) => {
+        setValue(arValueId, apValueId)
+      })
+
+      apValue.addEventListener('input', (event) => {
+        setValue(apValueId, arValueId)
+      })
+    }
+  </script>
+{% endblock %}

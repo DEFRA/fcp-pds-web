@@ -112,9 +112,6 @@ npm run build
 # Watch mode (rebuild on file changes)
 npm run build:watch
 
-# Start server with debug port
-npm run start:debug
-
 # Run tests
 npm test
 

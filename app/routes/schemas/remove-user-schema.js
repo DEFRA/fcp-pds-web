@@ -1,17 +1,18 @@
 const Joi = require('joi')
+const { INVALID_CONTACT_ID_ERROR, INVALID_ACTION_ERROR } = require('../../constants/validation-errors')
 
 module.exports = Joi.object({
   contactId: Joi.number().integer().required().messages({
-    'number.base': 'A user must be specified to remove',
-    'any.required': 'A user must be specified to remove'
+    'number.base': INVALID_CONTACT_ID_ERROR,
+    'any.required': INVALID_CONTACT_ID_ERROR
   }),
   action: Joi.string()
     .required()
     .valid('remove')
     .messages({
-      'any.required': 'Action is required',
-      'string.base': 'Action must be a string',
-      'string.empty': 'Action is required',
-      'string.valid': 'Action must be remove'
+      'any.required': INVALID_ACTION_ERROR,
+      'string.base': INVALID_ACTION_ERROR,
+      'string.empty': INVALID_ACTION_ERROR,
+      'string.valid': INVALID_ACTION_ERROR
     })
 }).unknown(true)

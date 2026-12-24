@@ -57,7 +57,7 @@ describe('batch-generator schema', () => {
     const { error } = schema.validate(payload)
 
     expect(error).toBeDefined()
-    expect(error.details[0].message).toBe('Select a valid scheme')
+    expect(error.details[0].message).toContain('The scheme must be one of the following:')
   })
 
   test('rejects sequence values above 9999 for non-CS scheme', () => {
@@ -116,7 +116,7 @@ describe('batch-generator schema', () => {
     const { error } = schema.validate(payload)
 
     expect(error).toBeDefined()
-    expect(error.details[0].message).toBe('First invoice number must contain numbers only')
+    expect(error.details[0].message).toBe('Invoice number must contain numbers only')
   })
 
   test('requires invoiceNumber to be a positive integer', () => {
@@ -156,7 +156,7 @@ describe('batch-generator schema', () => {
     const { error } = schema.validate(payload)
 
     expect(error).toBeDefined()
-    expect(error.details[0].message).toBe('FRN must be 10 digits')
+    expect(error.details[0].message).toBe('Enter a 10-digit FRN')
   })
 
   test('rejects FRN above the max based on numberOfPR', () => {
@@ -196,7 +196,7 @@ describe('batch-generator schema', () => {
     const { error } = schema.validate(payload)
 
     expect(error).toBeDefined()
-    expect(error.details[0].message).toBe('FRN must be 10 digits')
+    expect(error.details[0].message).toBe('Enter a 10-digit FRN')
   })
 
   test('rejects marketingYear outside the valid range', () => {
@@ -216,7 +216,7 @@ describe('batch-generator schema', () => {
     const { error } = schema.validate(payload)
 
     expect(error).toBeDefined()
-    expect(error.details[0].message).toBe('Marketing year must be between 1993 and 2099')
+    expect(error.details[0].message).toBe('Marketing year must be between 2000 and 2099')
   })
 
   test('accepts boolean strings for createChecksum and createControl', () => {

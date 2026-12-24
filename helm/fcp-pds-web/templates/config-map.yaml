@@ -40,6 +40,12 @@ data:
   RETENTION_ENDPOINT: {{ .Values.container.retentionEndpoint }}
   BATCH_PROCESSOR_ENDPOINT: {{ .Values.container.batchProcessorEndpoint }}
     {{- end }}
+  DEBT_TOPIC_ADDRESS: {{ .Values.container.debtTopicAddress }}-{{ .Values.environmentCode }}
+  DEBT_RESPONSE_TOPIC_ADDRESS: {{ .Values.container.debtResponseTopicAddress }}-{{ .Values.environmentCode }}
+  MANUAL_LEDGER_TOPIC_ADDRESS: {{ .Values.container.manualLedgerTopicAddress }}-{{ .Values.environmentCode }}
+  QC_TOPIC_ADDRESS: {{ .Values.container.qcTopicAddress }}-{{ .Values.environmentCode }}
+  RETENTION_TOPIC_ADDRESS: {{ .Values.container.retentionTopicAddress }}-{{ .Values.environmentCode }}
+  EVENTS_TOPIC_ADDRESS: {{ .Values.container.eventsTopicAddress }}-{{ .Values.environmentCode }}
   {{ else }}
   PAYMENTS_SERVICE_ENDPOINT: {{ quote .Values.container.paymentsEndpoint }}
   TRACKING_SERVICE_ENDPOINT: {{ quote .Values.container.trackingEndpoint }}
@@ -48,7 +54,16 @@ data:
   STATEMENT_PUBLISHER_ENDPOINT: {{ quote .Values.container.statementPublisherEndpoint }}
   RETENTION_ENDPOINT: {{ quote .Values.container.retentionEndpoint }}  
   BATCH_PROCESSOR_ENDPOINT: {{ quote .Values.container.batchProcessorEndpoint }}
+  DEBT_TOPIC_ADDRESS: {{ quote .Values.container.debtTopicAddress }}
+  DEBT_RESPONSE_TOPIC_ADDRESS: {{ quote .Values.container.debtResponseTopicAddress }}
+  MANUAL_LEDGER_TOPIC_ADDRESS: {{ quote .Values.container.manualLedgerTopicAddress }}
+  QC_TOPIC_ADDRESS: {{ quote .Values.container.qcTopicAddress }}
+  RETENTION_TOPIC_ADDRESS: {{ quote .Values.container.retentionTopicAddress }}
+  EVENTS_TOPIC_ADDRESS: {{ quote .Values.container.eventsTopicAddress }}
   {{- end }}
+  DEBT_SUBSCRIPTION_ADDRESS: {{ quote .Values.container.debtSubscriptionAddress }}
+  MANUAL_LEDGER_SUBSCRIPTION_ADDRESS: {{ quote .Values.container.manualLedgerSubscriptionAddress }}
+  RETENTION_SUBSCRIPTION_ADDRESS: {{ quote .Values.container.retentionSubscriptionAddress }}
   AUTHENTICATION_ENABLED: {{ quote .Values.container.azureAppRegistrationEnabled }}
   {{- if .Values.container.azureAppRegistrationEnabled }}
   AZUREID_CLIENT_ID: {{ quote .Values.container.azureAppRegistrationClientId }}
@@ -57,4 +72,7 @@ data:
   REDIRECT_URL: https://{{ .Values.ingress.endpoint }}.{{ .Values.ingress.server }}/{{ .Values.container.azureAppRegistrationRedirectUrl }}
   SITE_HOSTNAME: https://{{ .Values.ingress.endpoint }}.{{ .Values.ingress.server }}
   BATCH_GENERATOR_ENABLED: {{ quote .Values.container.batchGeneratorEnabled }}
+  MESSAGE_QUEUE_HOST: {{ quote .Values.container.messageQueueHost }}
+  PROCESSING_ACTIVE: {{ quote .Values.container.processingActive }}
+  COOKIE_PASSWORD: {{ quote .Values.container.cookiePassword }}
 {{- end -}}

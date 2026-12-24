@@ -1,4 +1,5 @@
 const Joi = require('joi')
+const { INVALID_EMAIL_ERROR, CONTACT_ID_UNABLE_TO_LINK_ERROR, INVALID_ACTION_ERROR, INVALID_ALERT_SELECTION_ERROR } = require('../../constants/validation-errors')
 
 // .unknown(true) allows us to pass in multiple schemes as they are onboarded without needing to modify this schema.
 // we may want to consider cost vs benefit of locking this down.
@@ -7,26 +8,26 @@ const schema = Joi.object({
     .email()
     .required()
     .messages({
-      'any.required': 'Email address is required',
-      'string.base': 'Email address must be a string',
-      'string.email': 'Email address must be a valid email',
-      'string.empty': 'Email address is required'
+      'any.required': INVALID_EMAIL_ERROR,
+      'string.base': INVALID_EMAIL_ERROR,
+      'string.email': INVALID_EMAIL_ERROR,
+      'string.empty': INVALID_EMAIL_ERROR
     }),
   contactId: Joi.number()
     .optional()
     .allow('')
     .messages({
-      'number.base': 'An issue occurred linking this update to an existing record. Please inform the Payments & Documents Services team.'
+      'number.base': CONTACT_ID_UNABLE_TO_LINK_ERROR
     }),
   action: Joi.string()
     .required()
     .valid('edit', 'create')
     .messages({
-      'any.required': 'Action is required',
-      'string.base': 'Action must be a string',
-      'string.empty': 'Action is required',
-      'string.valid': 'Action must be edit or create',
-      'any.only': 'Action must be edit or create'
+      'any.required': INVALID_ACTION_ERROR,
+      'string.base': INVALID_ACTION_ERROR,
+      'string.empty': INVALID_ACTION_ERROR,
+      'string.valid': INVALID_ACTION_ERROR,
+      'any.only': INVALID_ACTION_ERROR
     })
 })
   .unknown(true)
@@ -42,7 +43,7 @@ const schema = Joi.object({
 
     if (selectedAlertTypes.length === 0) {
       return helpers.message({
-        custom: 'Select at least one alert type'
+        custom: INVALID_ALERT_SELECTION_ERROR
       })
     }
 

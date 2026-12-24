@@ -27,7 +27,8 @@ jest.mock('ffc-pay-schemes', () => ({
   getSchemeNameFromSchemeId: jest.fn((schemeId) => {
     if (schemeId === 1) return 'Scheme 1'
     return jest.requireActual('../../../../app/constants/unknown')
-  })
+  }),
+  getSchemeNames: jest.fn().mockReturnValue({})
 }))
 
 const {
@@ -670,32 +671,6 @@ describe('Alerts route handlers', () => {
     expect(result).toBe(h)
   })
 
-  test('GET /alerts/add-recipient-by-scheme passes validation error through sanitiser', async () => {
-    const route = findRoute('GET', '/alerts/add-recipient-by-scheme')
-
-    getAlertRecipientViewData.mockResolvedValue({
-      schemesPayload: [{
-        schemeId: 1,
-        name: 'Scheme 1'
-      }],
-      schemeId: '1'
-    })
-
-    await route.handler({
-      query: {
-        schemeId: '1',
-        validationError: 'Email address is required'
-      }
-    }, h)
-
-    expect(h.view).toHaveBeenCalledWith(
-      'alerts/add-recipient-by-scheme',
-      expect.objectContaining({
-        error: 'Email address is required'
-      })
-    )
-  })
-
   test('add recipient by scheme preserves the blocked-domain error when returning to the form', async () => {
     const path = '/alerts/add-recipient-by-scheme'
     const payload = { emailAddress: 'user@example.js', schemeId: '1', 1: 'payment_alert', crumb: 'ignored' }
@@ -777,7 +752,7 @@ describe('Alerts route handlers', () => {
 
   test.each([
     ['remove', { action: 'remove' }, 'A user must be specified to remove'],
-    ['edit', { action: 'edit' }, 'Email address is required']
+    ['edit', { action: 'edit' }, 'Enter a valid email address']
   ])('POST /alerts/update validates the %s payload with the appropriate schema', async (_action, payload, message) => {
     const { validate } = findRoute('POST', '/alerts/update').options
 

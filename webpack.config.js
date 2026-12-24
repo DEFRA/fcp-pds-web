@@ -1,5 +1,4 @@
 const path = require('node:path')
-const { CleanWebpackPlugin } = require('clean-webpack-plugin')
 const HtmlWebpackPlugin = require('html-webpack-plugin')
 const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 
@@ -68,10 +67,10 @@ module.exports = {
     publicPath: '/static/',
     filename: 'js/[name].[fullhash].js',
     path: path.resolve(__dirname, 'app/dist'),
-    library: '[name]'
+    library: '[name]',
+    clean: true
   },
   plugins: [
-    new CleanWebpackPlugin(),
     new HtmlWebpackPlugin({
       inject: false,
       filename: '../views/_layout.njk',

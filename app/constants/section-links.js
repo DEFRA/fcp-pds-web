@@ -24,14 +24,14 @@ const PAYMENT_EVENTS_LINKS = [
 ]
 
 const REQUEST_EDITOR_ENRICH_LINKS = [
-  { href: '/capture-debt', text: 'Create new debt data', homeAuth: [permissions.applicationAdmin, permissions.debtDataViewer] },
-  { href: '/capture', text: 'Manage unattached debt data', homeAuth: [permissions.applicationAdmin, permissions.debtDataViewer] },
-  { href: '/enrich', text: 'View awaiting reporting data', homeAuth: [permissions.applicationAdmin, permissions.debtDataViewer] }
+  { href: '/request-editor/capture-debt', text: 'Create new debt data', homeAuth: [permissions.applicationAdmin, permissions.debtDataViewer] },
+  { href: '/request-editor/capture', text: 'Manage unattached debt data', homeAuth: [permissions.applicationAdmin, permissions.debtDataViewer] },
+  { href: '/request-editor/enrich', text: 'View awaiting reporting data', homeAuth: [permissions.applicationAdmin, permissions.debtDataViewer] }
 ]
 
 const REQUEST_EDITOR_LEDGER_LINKS = [
-  { href: '/manual-ledger', text: 'View awaiting ledger assignment', homeAuth: [permissions.applicationAdmin, permissions.ledgerViewer] },
-  { href: '/quality-check', text: 'View ledger assignments to be quality checked', homeAuth: [permissions.applicationAdmin, permissions.ledgerViewer] }
+  { href: '/request-editor/manual-ledger', text: 'View awaiting ledger assignment', homeAuth: [permissions.applicationAdmin, permissions.ledgerViewer] },
+  { href: '/request-editor/quality-check', text: 'View ledger assignments to be quality checked', homeAuth: [permissions.applicationAdmin, permissions.ledgerViewer] }
 ]
 
 const PAYMENT_HOLDS_LINKS = [

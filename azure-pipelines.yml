@@ -54,6 +54,7 @@ extends:
       container.azureAppRegistrationTenantId: $(pr_azureAppRegistrationTenantId)
       container.approvedEmailDomains: $(pr_approvedEmailDomains)
       container.batchGeneratorEnabled: $(pr_batchGeneratorEnabled)
+      container.processingActive: $(pr_processingActive)
     snd2_params:
       container.azureStorageCreateContainers: $(snd2_azureStorageCreateContainers)
       container.azureStorageUseConnectionString: $(snd2_azureStorageUseConnectionString)
@@ -62,6 +63,7 @@ extends:
       container.azureAppRegistrationTenantId: $(snd2_azureAppRegistrationTenantId)
       container.approvedEmailDomains: $(snd2_approvedEmailDomains)
       container.batchGeneratorEnabled: $(snd2_batchGeneratorEnabled)
+      container.processingActive: $(snd2_processingActive)
     dev_params:
       container.azureStorageCreateContainers: $(dev_azureStorageCreateContainers)
       container.azureStorageUseConnectionString: $(dev_azureStorageUseConnectionString)
@@ -70,6 +72,7 @@ extends:
       container.azureAppRegistrationTenantId: $(dev_azureAppRegistrationTenantId)
       container.approvedEmailDomains: $(dev_approvedEmailDomains)
       container.batchGeneratorEnabled: $(dev_batchGeneratorEnabled)
+      container.processingActive: $(dev_processingActive)
     test_params:
       container.azureStorageCreateContainers: $(test_azureStorageCreateContainers)
       container.azureStorageUseConnectionString: $(test_azureStorageUseConnectionString)
@@ -78,6 +81,7 @@ extends:
       container.azureAppRegistrationTenantId: $(test_azureAppRegistrationTenantId)
       container.approvedEmailDomains: $(test_approvedEmailDomains)
       container.batchGeneratorEnabled: $(test_batchGeneratorEnabled)
+      container.processingActive: $(test_processingActive)
     pre_params:
       container.azureStorageCreateContainers: $(pre_azureStorageCreateContainers)
       container.azureStorageUseConnectionString: $(pre_azureStorageUseConnectionString)
@@ -86,6 +90,7 @@ extends:
       container.azureAppRegistrationTenantId: $(pre_azureAppRegistrationTenantId)
       container.approvedEmailDomains: $(pre_approvedEmailDomains)
       container.batchGeneratorEnabled: $(pre_batchGeneratorEnabled)
+      container.processingActive: $(pre_processingActive)
     prd_params:
       container.azureStorageCreateContainers: $(prd_azureStorageCreateContainers)
       container.azureStorageUseConnectionString: $(prd_azureStorageUseConnectionString)
@@ -94,3 +99,4 @@ extends:
       container.azureAppRegistrationTenantId: $(prd_azureAppRegistrationTenantId)
       container.approvedEmailDomains: $(prd_approvedEmailDomains)
       container.batchGeneratorEnabled: $(prd_batchGeneratorEnabled)
+      container.processingActive: $(prd_processingActive)
